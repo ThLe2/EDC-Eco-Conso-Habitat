@@ -518,6 +518,9 @@ textarea.answer{
   resize:vertical;
   font-family:inherit;
   transition:border-color .2s;
+  /* Empêcher la sélection facile pour éviter le copier-coller */
+  -webkit-user-select:text;
+  user-select:text;
 }
 body.theme-tactical textarea.answer{
   background:var(--t-surface-2);
@@ -532,6 +535,71 @@ body.theme-tactical textarea.answer:focus{
   border-color:var(--t-green);
   box-shadow:0 0 0 3px var(--t-green-soft);
 }
+
+/* Compteur de caractères */
+.char-counter{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--c-ink-soft);
+  padding:6px 10px;
+  background:var(--c-bg);
+  border-radius:99px;
+  width:fit-content;
+  margin-left:auto;
+  border:1px solid var(--c-line);
+  transition:all .25s;
+}
+body.theme-tactical .char-counter{
+  background:var(--t-surface-2);
+  border:1px solid var(--t-line);
+  color:var(--t-ink-soft);
+}
+.char-counter.invalid{
+  color:var(--c-warn);
+  border-color:#fde68a;
+  background:var(--c-warn-soft);
+}
+body.theme-tactical .char-counter.invalid{
+  color:var(--t-yellow);
+  border-color:var(--t-yellow);
+  background:var(--t-yellow-soft);
+}
+.char-counter.valid{
+  color:var(--c-success);
+  border-color:#bbf7d0;
+  background:var(--c-success-soft);
+}
+body.theme-tactical .char-counter.valid{
+  color:var(--t-green);
+  border-color:var(--t-green);
+  background:var(--t-green-soft);
+}
+.char-counter::before{
+  content:"";
+  width:8px;height:8px;
+  border-radius:50%;
+  background:currentColor;
+  flex-shrink:0;
+}
+
+/* Note de saisie obligatoire */
+.text-rules{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+  font-size:12px;
+  color:var(--c-ink-soft);
+  font-style:italic;
+}
+body.theme-tactical .text-rules{color:var(--t-ink-soft)}
 
 /* CHECKBOXES (multi-select) */
 .checkboxes{display:flex;flex-direction:column;gap:8px}
@@ -1149,13 +1217,46 @@ body.theme-tactical .badge-block.current{
 }
 
 /* =========================================================
-   PRINT
+   BILAN FORMATEUR — caché à l'écran, visible uniquement à l'impression
+   ========================================================= */
+.formateur-bilan{display:none}
+
+/* =========================================================
+   PRINT — 2 modes distincts
    ========================================================= */
 @media print{
-  .topbar,.action-bar,.btn,.score-pill,.progress-wrap{display:none!important}
-  body{background:#fff!important;color:#000!important}
-  .stage{display:block!important;page-break-after:always}
-  .card{break-inside:avoid;border:1px solid #ddd!important;box-shadow:none!important}
+  @page{size:A4;margin:14mm 12mm}
+  /* Tout cacher par défaut */
+  .topbar,.action-bar,.btn,.score-pill,.progress-wrap,
+  .eyebrow,.lede,.card,.debrief,#stages > .stage,
+  #game-briefing,#game-arena,#game-dashboard{display:none!important}
+
+  /* MODE PLAN DE MATCH (PDF n°1) */
+  body.print-mode-plan #stages > .stage.active{display:block!important;padding:0!important;max-width:100%!important;margin:0!important}
+  body.print-mode-plan{background:#fff!important;color:#000!important;background-image:none!important}
+  body.print-mode-plan.theme-tactical{background:#fff!important;background-image:none!important}
+  body.print-mode-plan.theme-tactical .match-plan{background:#fff!important;color:#000!important;border:2px solid #000!important;box-shadow:none!important;padding:24px!important}
+  body.print-mode-plan.theme-tactical .match-plan h2,
+  body.print-mode-plan.theme-tactical .match-plan h3{color:#000!important;font-family:Georgia,serif!important}
+  body.print-mode-plan.theme-tactical .match-plan p{color:#333!important}
+  body.print-mode-plan.theme-tactical .match-row-label{color:#444!important}
+  body.print-mode-plan.theme-tactical .match-row input[type="text"]{color:#000!important;border-bottom:1.5px solid #000!important}
+  body.print-mode-plan #stage-12 > h1.stage-title,
+  body.print-mode-plan #stage-12 > p.lede{display:none!important}
+  body.print-mode-plan #stage-12 > .card,
+  body.print-mode-plan #stage-12 > .grid{display:none!important}
+  body.print-mode-plan #stage-12 .match-plan{display:block!important;page-break-inside:auto}
+  body.print-mode-plan #stage-12 #formateurBilan{display:none!important}
+
+  /* MODE BILAN FORMATEUR (PDF n°2) */
+  body.print-mode-bilan #stages,
+  body.print-mode-bilan #stage-12{display:block!important;padding:0!important;max-width:100%!important;margin:0!important;background:#fff!important;background-image:none!important}
+  body.print-mode-bilan #stage-12 > *{display:none!important}
+  body.print-mode-bilan #stage-12 .formateur-bilan{display:block!important;color:#000!important;font-family:Georgia,serif!important;background:#fff!important;padding:0!important}
+  body.print-mode-bilan{background:#fff!important;color:#000!important;background-image:none!important}
+  body.print-mode-bilan.theme-tactical{background:#fff!important;background-image:none!important}
+
+  body.print-mode-plan h1.stage-title,body.print-mode-plan h2.section-title{color:#000!important;font-family:Georgia,serif!important}
 }
 
 /* =========================================================
@@ -1197,7 +1298,7 @@ body.theme-tactical .badge-block.current{
     </div>
     <div class="progress-wrap">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="progress-label" id="progressLabel">0 / 9</div>
+      <div class="progress-label" id="progressLabel">0 / 12</div>
     </div>
     <div class="score-pill"><span class="dot"></span><span id="scoreVal">0</span> PTS</div>
   </header>
@@ -1213,24 +1314,24 @@ body.theme-tactical .badge-block.current{
         <div class="cover-eyebrow">// CLASSIFIED — TMK PERFORMANCES</div>
         <h1>Étude de cas <span class="accent">terrain</span><br>Eco Conso Habitat</h1>
         <p class="cover-sub">
-          Pendant que votre formateur est absent, vous allez consolider seul, en autonomie, les acquis des
-          deux modules de formation : <strong>Organisation et Gestion de Secteur</strong> et
-          <strong>Développer son Secteur</strong>. Au terme de cette session de 4 heures, vous repartirez
+          Vous allez consolider, en autonomie, les acquis des deux modules de formation :
+          <strong>Organisation et Gestion de Secteur</strong> et
+          <strong>Développer son Secteur</strong>. Au terme de cette session, vous repartirez
           avec votre <strong>Plan de Match Terrain</strong> personnel.
         </p>
 
         <div class="briefing-grid">
           <div class="briefing-cell">
-            <div class="briefing-cell-label">// Mission</div>
-            <div class="briefing-cell-value">Déclencheur de RDV qualifié</div>
-          </div>
-          <div class="briefing-cell">
-            <div class="briefing-cell-label">// Durée</div>
-            <div class="briefing-cell-value">4 heures</div>
-          </div>
-          <div class="briefing-cell">
             <div class="briefing-cell-label">// Format</div>
-            <div class="briefing-cell-value">9 blocs progressifs</div>
+            <div class="briefing-cell-value">12 blocs progressifs</div>
+          </div>
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Mode</div>
+            <div class="briefing-cell-value">Autonomie complète</div>
+          </div>
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Évaluation</div>
+            <div class="briefing-cell-value">Score + débriefing</div>
           </div>
           <div class="briefing-cell">
             <div class="briefing-cell-label">// Livrable final</div>
@@ -1414,7 +1515,9 @@ body.theme-tactical .badge-block.current{
           Soyez concret : citez au moins 3 indicateurs visuels précis et expliquez pourquoi ils vous renseignent
           sur le potentiel de la zone.
         </div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b1q4',this.value)" placeholder="Je regarde d'abord… puis je vérifie… enfin je décide si…"></textarea>
+        <div class="char-counter" data-for="b1q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>Réponse type attendue :</strong></p>
           <p>« Je regarde d'abord la <strong>structure du bâti</strong> : si je vois majoritairement des maisons individuelles regroupées, je continue d'observer. Si je vois des immeubles ou un habitat très dispersé, je quitte la zone immédiatement. »</p>
@@ -1599,7 +1702,9 @@ body.theme-tactical .badge-block.current{
       <div class="question" data-qid="b2q4" data-type="text" data-points="2">
         <span class="q-num">Question 4 · Mise en mots</span>
         <div class="q-text">Reformulez en vos propres mots la différence entre un prospect <em>tiède</em> et un prospect <em>chaud</em>, et ce que cela change dans votre approche.</div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b2q4',this.value)" placeholder="Le prospect tiède... à l'inverse, le chaud..."></textarea>
+        <div class="char-counter" data-for="b2q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>Réponse type attendue :</strong></p>
           <p>« Le prospect <strong>tiède</strong> est intéressé par le sujet mais n'est pas dans une démarche active. Il regarde, il se renseigne, il compare, mais sans urgence. Avec lui, je dois <strong>donner de la matière</strong>, créer la curiosité, expliquer — et accepter que le RDV se prenne après une ou deux relances. »</p>
@@ -1756,7 +1861,9 @@ body.theme-tactical .badge-block.current{
         <div class="q-context">
           Précisez pour chaque jour : matin (9h-12h), après-midi (14h-18h). Ne soyez pas vague : indiquez des actions concrètes.
         </div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b3q4',this.value)" placeholder="Lundi matin : ... Lundi après-midi : ... Mardi matin : ..."></textarea>
+        <div class="char-counter" data-for="b3q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>Exemple de semaine type attendue :</strong></p>
           <p><strong>Lundi</strong> — Matin : préparation stratégique (lecture du secteur, identification des zones, planification des trajets). Après-midi : relances téléphoniques des prospects « tièdes ».</p>
@@ -1928,7 +2035,9 @@ body.theme-tactical .badge-block.current{
       <div class="question" data-qid="b4q4" data-type="text" data-points="2">
         <span class="q-num">Question 4 · Posture</span>
         <div class="q-text">Pourquoi peut-on dire qu'« une relance n'est pas une pression » ? Justifiez en 3-4 lignes.</div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b4q4',this.value)" placeholder="Une relance bien faite..."></textarea>
+        <div class="char-counter" data-for="b4q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>Réponse type attendue :</strong></p>
           <p>« Une relance n'est pas une pression parce qu'elle <strong>respecte le rythme du prospect</strong>. C'est un rappel au bon moment, dans un timing qui a souvent été convenu avec lui. Le prospect oublie naturellement les sujets non urgents : la relance lui rend service en remettant le sujet à l'agenda, sans forcer la décision. »</p>
@@ -2047,7 +2156,9 @@ body.theme-tactical .badge-block.current{
       <div class="question" data-qid="b5q3" data-type="text" data-points="3">
         <span class="q-num">Question 3 · Activation</span>
         <div class="q-text">Listez 3 actions concrètes que vous pouvez mettre en place dès cette semaine pour activer votre réseau (réel et/ou virtuel) sur votre secteur.</div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b5q3',this.value)" placeholder="Action 1 : ... Action 2 : ... Action 3 : ..."></textarea>
+        <div class="char-counter" data-for="b5q3">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>Exemples d'actions concrètes attendues :</strong></p>
           <p><strong>Action 1 :</strong> Identifier 2 artisans complémentaires (plombier, électricien) sur mon secteur, les rencontrer dans la semaine pour leur proposer un partenariat de recommandation mutuelle.</p>
@@ -2175,7 +2286,9 @@ body.theme-tactical .badge-block.current{
           Contraintes : courte, naturelle, non commerciale, doit annoncer le sujet sans vendre,
           doit demander une autorisation à la fin.
         </div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b6q3',this.value)" placeholder="« Bonjour Madame / Monsieur, je passe..."></textarea>
+        <div class="char-counter" data-for="b6q3">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>// Exemple d'accroche calibrée :</strong></p>
           <p><em>« Bonjour Madame / Monsieur. Je m'appelle [Prénom], je travaille pour Eco Conso Habitat. Je passe dans le quartier aujourd'hui pour informer les propriétaires des nouvelles aides disponibles sur le remplacement des anciens systèmes de chauffage. Je peux vous poser une ou deux questions rapides ? »</em></p>
@@ -2392,7 +2505,9 @@ body.theme-tactical .badge-block.current{
           Structure attendue : (A) Accueillir → (C) Comprendre → (C) Clarifier → (R) Répondre.
           Soyez concret : écrivez ce que vous diriez vraiment.
         </div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b7q4',this.value)" placeholder="(A) ... (C1) ... (C2) ... (R) ..."></textarea>
+        <div class="char-counter" data-for="b7q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>// Réponse calibrée attendue :</strong></p>
           <p><strong>(A) Accueillir :</strong> <em>« Je comprends parfaitement votre réaction, vous n'êtes pas le premier à me dire ça. »</em></p>
@@ -2577,7 +2692,9 @@ body.theme-tactical .badge-block.current{
           Soyez honnête. Donnez votre auto-diagnostic en 2 phrases, et 1 action concrète à appliquer
           dès demain.
         </div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 80 caractères minimum</div>
         <textarea class="answer" oninput="setText('b8q4',this.value)" placeholder="Mon point faible : ... Mon action prioritaire : ..."></textarea>
+        <div class="char-counter" data-for="b8q4">0 / 80 caractères minimum</div>
         <template data-fb="info">
           <p><strong>// Exemple de réponse calibrée :</strong></p>
           <p><em>« Mon point faible est l'étape Échanges → RDV. J'arrive à engager des conversations, mais je n'ose pas proposer le créneau de visite, ou je le fais trop tôt. »</em></p>
@@ -2595,7 +2712,7 @@ body.theme-tactical .badge-block.current{
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <button class="btn btn-primary btn-validate" onclick="validateBlock(8)">Valider le bloc 8</button>
           <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(8)">Recommencer</button>
-          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Plan de Match &rarr;</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
         </div>
       </div>
 
@@ -2611,10 +2728,651 @@ body.theme-tactical .badge-block.current{
     </section>
 
     <!-- ============================================================
-         STAGE 9 — PLAN DE MATCH TERRAIN (FINAL, IMPRIMABLE)
+         STAGE 9 — TECHNIQUES DE VENTE SPÉCIFIQUES J1 (TACTIQUE)
          ============================================================ -->
     <section id="stage-9" class="stage">
-      <div class="eyebrow">// BLOC 09 / 09 · LIVRABLE FINAL</div>
+      <div class="eyebrow">// BLOC 09 / 12 · TECHNIQUES DE VENTE SPÉCIFIQUES — J1</div>
+      <h1 class="stage-title">L'architecture <span class="accent">d'une vente</span></h1>
+      <p class="lede">
+        Le terrain ouvre la porte, la vente la franchit. La vraie performance vient d'un état d'esprit clair :
+        <strong>vendre, ce n'est pas manipuler — c'est comprendre puis adapter</strong>. Six étapes,
+        trois piliers, une posture : celle du facilitateur de décision.
+      </p>
+
+      <div class="card card-cours">
+        <h3>// LA VRAIE DÉFINITION DE LA VENTE</h3>
+        <p style="font-size:18px;text-align:center;margin:20px 0;font-weight:600">
+          <span style="color:var(--t-ink)">VENTE</span> =
+          <span style="color:var(--t-green)">COMPRÉHENSION</span> +
+          <span style="color:var(--t-yellow)">ADAPTATION</span>
+        </p>
+        <p>Le vendeur moderne n'est pas un baratineur. C'est un <strong>guide indispensable</strong> qui :</p>
+        <div class="grid grid-4" style="margin-top:14px">
+          <div style="padding:14px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--t-green)">Accompagne</div>
+          </div>
+          <div style="padding:14px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--t-green)">Aide</div>
+          </div>
+          <div style="padding:14px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--t-green)">Simplifie</div>
+          </div>
+          <div style="padding:14px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--t-green)">Oriente</div>
+          </div>
+        </div>
+        <p style="margin:18px 0 0">
+          <em>« Le client ne sait pas toujours ce qu'il veut. C'est le vendeur qui structure la réflexion. »</em>
+        </p>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// LES 3 PILIERS DE LA VENTE</h3>
+        <div class="grid grid-3" style="margin-top:14px">
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid #3b82f6;border-radius:var(--radius-sm)">
+            <h4 style="color:#3b82f6;margin-bottom:8px;font-family:'Rajdhani',sans-serif;text-transform:uppercase">// TECHNIQUE</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0">Maîtriser son produit, ses caractéristiques, ses limites. Sans technique, pas de crédibilité.</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid var(--t-green);border-radius:var(--radius-sm)">
+            <h4 style="color:var(--t-green);margin-bottom:8px;font-family:'Rajdhani',sans-serif;text-transform:uppercase">// PSYCHOLOGIQUE</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0">Lire le client, comprendre ses motivations, ses freins. Sans psychologie, pas de relation.</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid var(--t-yellow);border-radius:var(--radius-sm)">
+            <h4 style="color:var(--t-yellow);margin-bottom:8px;font-family:'Rajdhani',sans-serif;text-transform:uppercase">// PRODUIT</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0">Connaître ses gammes, ses arguments, ses prix. Sans produit, pas de proposition juste.</p>
+          </div>
+        </div>
+        <p style="margin:18px 0 0"><strong>L'équilibre des 3 piliers</strong> distingue le vrai professionnel de l'amateur.</p>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// LES 6 ÉTAPES CHRONOLOGIQUES DE L'ENTRETIEN</h3>
+        <p>Une vente structurée se déroule en deux phases (Ouverture, Développement, Clôture) et 6 étapes inviolables :</p>
+        <table class="data" style="margin-top:14px">
+          <thead>
+            <tr><th>Phase</th><th>Étape</th><th>Mission</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="2" style="font-weight:700;background:var(--t-green-soft)">OUVERTURE</td><td>1. Prise de contact</td><td>Établir la relation avant toute exploration.</td></tr>
+            <tr><td>2. Découverte</td><td>Questionner pour comprendre les besoins initiaux.</td></tr>
+            <tr><td rowspan="2" style="font-weight:700;background:var(--t-yellow-soft)">DÉVELOPPEMENT</td><td>3. Proposition élargie</td><td>Donner une première vision de la solution.</td></tr>
+            <tr><td>4. Découverte approfondie</td><td>Creuser les détails, affiner la lecture du besoin.</td></tr>
+            <tr><td rowspan="2" style="font-weight:700;background:var(--t-red-soft)">CLÔTURE</td><td>5. Proposition affinée</td><td>Ajuster l'offre finale aux infos collectées.</td></tr>
+            <tr><td>6. Conclusion</td><td>Obtenir les « feux verts » et finaliser la vente.</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:14px 0 0"><strong>// Règle d'or :</strong> on ne vend pas dès le début. On affine progressivement.</p>
+      </div>
+
+      <h2 class="section-title">// Vos exercices</h2>
+
+      <!-- Q1 — Définition de la vente -->
+      <div class="question" data-qid="b9q1" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">// Question 1 — Mindset</span>
+        <div class="q-text">Selon l'approche du vendeur professionnel, la vente se définit avant tout comme :</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b9q1','a')">
+            <input type="radio" name="b9q1"><span class="option-label">Une bataille où il faut convaincre coûte que coûte.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b9q1','b')">
+            <input type="radio" name="b9q1"><span class="option-label">Un art de la persuasion par la pression.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b9q1','c')">
+            <input type="radio" name="b9q1"><span class="option-label">L'addition de la compréhension du client et de l'adaptation au contexte.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b9q1','d')">
+            <input type="radio" name="b9q1"><span class="option-label">Un exercice de mémoire qui consiste à réciter son catalogue produit.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Mindset acquis. <strong>Vente = Compréhension + Adaptation</strong>. Cette définition élimine d'office les approches manipulatrices ou agressives. Le vendeur n'impose pas, il accompagne. Il n'invente pas, il s'ajuste à ce qu'il comprend du client.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse est <em>l'addition de la compréhension et de l'adaptation</em>.</p>
+          <p>L'ancienne vision (manipulation, pression, forcing) ne fonctionne plus avec un client moderne, mieux informé et plus exigeant. Réciter un catalogue, c'est rester centré sur soi alors que la vente moderne est <strong>centrée sur le client</strong>. La vraie compétence : écouter pour comprendre, puis adapter sa proposition.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Les 3 piliers -->
+      <div class="question" data-qid="b9q2" data-type="multi" data-correct="a,c,d" data-points="3">
+        <span class="q-num">// Question 2 — Les 3 piliers</span>
+        <div class="q-text">L'architecture de la vente repose sur trois piliers indissociables. Lesquels ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b9q2','a')">
+            <input type="checkbox"><span class="option-label">Technique : la maîtrise du produit et de ses caractéristiques.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b9q2','b')">
+            <input type="checkbox"><span class="option-label">Marketing : la qualité des supports publicitaires.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b9q2','c')">
+            <input type="checkbox"><span class="option-label">Psychologique : la lecture du client et de ses motivations.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b9q2','d')">
+            <input type="checkbox"><span class="option-label">Produit : la connaissance des gammes, prix et arguments.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b9q2','e')">
+            <input type="checkbox"><span class="option-label">Logistique : la gestion des stocks et des livraisons.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Lecture exacte. Les 3 piliers — <strong>Technique, Psychologique, Produit</strong> — forment un trépied. Si un seul s'effondre, l'entretien tombe : trop technique sans psychologie, vous perdez le client ; trop produit sans technique, vous mentez ; trop psychologie sans produit, vous improvisez.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Les 3 bons piliers étaient : <em>Technique, Psychologique, Produit</em>.</p>
+          <p>Marketing et logistique sont des fonctions support, mais ne font pas partie de l'architecture interne d'un entretien de vente. L'erreur classique consiste à se réfugier dans le marketing (« j'ai une plaquette ») ou dans la logistique (« je vous livre vite ») pour éviter d'investir le pilier psychologique, le plus exigeant.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Ordre des étapes -->
+      <div class="question" data-qid="b9q3" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 3 — Architecture chronologique</span>
+        <div class="q-text">Quel est l'ordre correct des 6 étapes de l'entretien de vente ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b9q3','a')">
+            <input type="radio" name="b9q3"><span class="option-label">Découverte → Proposition → Contact → Conclusion → Affinement → Détail</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b9q3','b')">
+            <input type="radio" name="b9q3"><span class="option-label">Contact → Découverte → Proposition élargie → Découverte approfondie → Proposition affinée → Conclusion</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b9q3','c')">
+            <input type="radio" name="b9q3"><span class="option-label">Proposition → Contact → Conclusion → Découverte → Affinement → Vente</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b9q3','d')">
+            <input type="radio" name="b9q3"><span class="option-label">Contact → Proposition → Conclusion → Découverte → Vente → Adieu</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Architecture mémorisée. La séquence officielle : <strong>Contact → Découverte → Proposition élargie → Découverte approfondie → Proposition affinée → Conclusion</strong>. La logique : on commence large, on creuse, on affine. Sauter une étape, c'est déstabiliser tout l'édifice.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne séquence est : <em>Contact → Découverte → Proposition élargie → Découverte approfondie → Proposition affinée → Conclusion</em>.</p>
+          <p>L'erreur classique consiste à proposer trop tôt (avant d'avoir découvert) ou à conclure avant d'avoir affiné. La règle pédagogique à retenir : <strong>chaque étape ouvre la suivante, jamais l'inverse</strong>. C'est pourquoi le schéma est représenté comme une ascension structurée — chaque marche s'appuie sur la précédente.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Cas pratique -->
+      <div class="question" data-qid="b9q4" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">// Question 4 — Diagnostic d'erreur</span>
+        <div class="q-text">Un commercial dit dans ses 90 premières secondes : « Notre PAC est la meilleure du marché, elle vous fera économiser 65% sur votre facture, on a un super tarif promo cette semaine, vous voulez signer ? » Quelle erreur a-t-il commise ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b9q4','a')">
+            <input type="radio" name="b9q4"><span class="option-label">Aucune, il est efficace et va droit au but.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b9q4','b')">
+            <input type="radio" name="b9q4"><span class="option-label">Il aurait dû présenter d'abord les caractéristiques techniques détaillées.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b9q4','c')">
+            <input type="radio" name="b9q4"><span class="option-label">Il a sauté les étapes : pas de prise de contact réelle, pas de découverte, et conclusion prématurée.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b9q4','d')">
+            <input type="radio" name="b9q4"><span class="option-label">Son prix promo était mal annoncé.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Diagnostic affûté. Ce vendeur a fusionné les étapes 3 et 6 sans passer par 1, 2, 4 et 5. Résultat : zéro relation, zéro découverte, proposition aléatoire et conclusion forcée. C'est le scénario typique du commercial qui « brûle » ses prospects par excès de précipitation. <strong>On affine, on ne brade pas.</strong></p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse est : <em>il a sauté les étapes</em>.</p>
+          <p>En fusionnant Contact + Proposition + Conclusion en 90 secondes, ce commercial viole la règle d'or : on ne vend pas dès le début. Sans Découverte préalable, son argument économique est <strong>générique</strong> (il ne sait pas si le client paie cher en énergie). Sans Découverte approfondie, sa proposition est <strong>aveugle</strong> (il ne connaît pas les contraintes du logement). Sans Proposition affinée, sa conclusion est <strong>forcée</strong>. Le client va dire non, et c'est mérité.</p>
+        </template>
+      </div>
+
+      <!-- Q5 — Réponse libre -->
+      <div class="question" data-qid="b9q5" data-type="text" data-points="2" data-min-chars="100">
+        <span class="q-num">// Question 5 — Réflexion personnelle</span>
+        <div class="q-text">Expliquez avec vos propres mots la différence entre l'« Ancienne Vision » du vendeur (manipulation, pression, forcing) et la posture du « Professionnel » (résultats, sincérité, professionnalisme).</div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 100 caractères minimum</div>
+        <textarea class="answer" oninput="setText('b9q5',this.value)" placeholder="L'ancienne vision repose sur... À l'inverse, le professionnel..."></textarea>
+        <div class="char-counter" data-for="b9q5">0 / 100 caractères minimum</div>
+        <template data-fb="info">
+          <p><strong>// Réponse type attendue :</strong></p>
+          <p><em>« L'ancienne vision repose sur l'idée que vendre, c'est faire céder le client. Le vendeur impose, force, manipule, parfois ment par omission. Cette approche fonctionne peut-être à très court terme, mais elle détruit la confiance, génère des retours, et tue la recommandation. »</em></p>
+          <p><em>« Le professionnel, lui, joue dans la durée. Il cherche à comprendre vraiment, propose des solutions adaptées, accepte de ne pas conclure si la situation ne le justifie pas. Il vend moins par opération mais beaucoup plus dans le temps, parce qu'il génère de la confiance, de la fidélité et des recommandations. »</em></p>
+          <em>// Faisons ce métier, et faisons-le bien.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(9)">Valider le bloc 9</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(9)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// DÉBRIEFING</span>
+          <h2>// Bloc 9 — Architecture de la vente</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">// Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 10 — TECHNIQUES DE VENTE SPÉCIFIQUES J2 (TACTIQUE)
+         ============================================================ -->
+    <section id="stage-10" class="stage">
+      <div class="eyebrow">// BLOC 10 / 12 · TECHNIQUES DE VENTE SPÉCIFIQUES — J2</div>
+      <h1 class="stage-title">Prendre <span class="accent">les commandes</span></h1>
+      <p class="lede">
+        Hier, vous avez vu la structure. Aujourd'hui, on transforme ça en <strong>réflexes</strong>.
+        L'axiome du stratège : <em>celui qui pose les questions dirige l'entretien</em>.
+        Le questionnement n'est pas une collecte d'infos — c'est le volant de la vente.
+      </p>
+
+      <div class="card card-cours">
+        <h3>// LE MOTEUR DE LA DÉCOUVERTE — 3 RÉFLEXES</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h4>Questions ouvertes</h4>
+            <p>Faire parler. Maximum d'infos avec un minimum de questions. Questions qui commencent par <em>quoi, comment, pourquoi, dans quel cas...</em></p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h4>Creuser</h4>
+            <p>Ne pas s'arrêter à la première réponse. Aller au fond de la pensée pour comprendre les vrais enjeux.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h4>Reformuler</h4>
+            <p><em>« Si je comprends bien... »</em> — Valider la compréhension avant d'avancer. Évite les malentendus.</p>
+          </div>
+        </div>
+        <p style="margin:14px 0 0"><strong>// Point de vigilance :</strong> éviter les questions en rafale. Forcer la reformulation à chaque cycle.</p>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// L'ARCHITECTURE D'UNE DÉCOUVERTE ORIENTÉE — S.B.C.A.</h3>
+        <p>Une découverte qui prépare la vente s'appuie sur 4 colonnes :</p>
+        <div class="grid grid-4" style="margin-top:14px">
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-top:4px solid var(--t-green);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:var(--t-green);line-height:1">1</div>
+            <h4 style="font-size:15px;margin:8px 0;color:var(--t-ink)">SITUATION</h4>
+            <p style="font-size:13px;color:var(--t-ink-soft);margin:0">Le point de départ : où en est le client aujourd'hui ?</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-top:4px solid var(--t-yellow);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:var(--t-yellow);line-height:1">2</div>
+            <h4 style="font-size:15px;margin:8px 0;color:var(--t-ink)">BESOINS</h4>
+            <p style="font-size:13px;color:var(--t-ink-soft);margin:0">Le manque à combler : que cherche-t-il à améliorer ?</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-top:4px solid #ff9900;border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:#ff9900;line-height:1">3</div>
+            <h4 style="font-size:15px;margin:8px 0;color:var(--t-ink)">CONTRAINTES</h4>
+            <p style="font-size:13px;color:var(--t-ink-soft);margin:0">Les limites : budget, temps, technique, freins...</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-top:4px solid var(--t-red);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:var(--t-red);line-height:1">4</div>
+            <h4 style="font-size:15px;margin:8px 0;color:var(--t-ink)">ATTENTES</h4>
+            <p style="font-size:13px;color:var(--t-ink-soft);margin:0">Le résultat espéré : à quoi ressemble le succès pour lui ?</p>
+          </div>
+        </div>
+        <p style="margin:18px 0 0"><strong>Une bonne découverte prépare la vente.</strong> Sans ces 4 colonnes, la proposition flotte.</p>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// L'ÉQUILIBRE DU VENDEUR — POSTURE</h3>
+        <p>La posture commerciale est une matrice à 2 axes : <strong>Empathie</strong> (comprendre) et <strong>Directivité</strong> (guider). 4 cadrans, un seul gagnant :</p>
+        <div class="matrix" style="margin-top:14px">
+          <div class="matrix-corner"></div>
+          <div class="matrix-axis-x" style="color:var(--t-ink-soft)">Faible empathie</div>
+          <div class="matrix-axis-x" style="color:var(--t-green)">Forte empathie</div>
+          <div class="matrix-axis-y" style="writing-mode:vertical-rl;transform:rotate(180deg);color:var(--t-green)">Forte directivité</div>
+          <div class="matrix-cell" style="background:var(--t-red-soft);border-color:var(--t-red)">
+            <h4 style="color:var(--t-red)">VENDEUR AGRESSIF</h4>
+            <p>Impose, perd le client.</p>
+          </div>
+          <div class="matrix-cell" style="background:var(--t-green-soft);border-color:var(--t-green);box-shadow:0 0 20px rgba(0,255,136,.2)">
+            <h4 style="color:var(--t-green)">// LE PILOTE IDÉAL</h4>
+            <p>Écoute → Oriente → Propose.</p>
+          </div>
+          <div class="matrix-axis-y" style="writing-mode:vertical-rl;transform:rotate(180deg);color:var(--t-ink-soft)">Faible directivité</div>
+          <div class="matrix-cell">
+            <h4 style="color:var(--t-ink-soft)">DÉSENGAGÉ</h4>
+            <p>Hors jeu. Ni écoute, ni guide.</p>
+          </div>
+          <div class="matrix-cell" style="background:var(--t-yellow-soft);border-color:var(--t-yellow)">
+            <h4 style="color:var(--t-yellow)">VENDEUR PASSIF</h4>
+            <p>Subit, écoute sans agir.</p>
+          </div>
+        </div>
+        <p style="margin:14px 0 0">
+          <strong>Trop empathique →</strong> vous subissez. <strong>Trop directif →</strong> vous perdez le client.
+          Le pilote idéal alterne en permanence : il écoute, oriente, propose au bon moment.
+        </p>
+      </div>
+
+      <h2 class="section-title">// Vos exercices</h2>
+
+      <!-- Q1 — Reflex questionnement -->
+      <div class="question" data-qid="b10q1" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 1 — Axiome</span>
+        <div class="q-text">Quelle affirmation résume le mieux la posture du vendeur professionnel selon l'axiome stratégique ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b10q1','a')">
+            <input type="radio" name="b10q1"><span class="option-label">Celui qui parle le plus convainc le plus.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b10q1','b')">
+            <input type="radio" name="b10q1"><span class="option-label">Celui qui pose les questions dirige l'entretien.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b10q1','c')">
+            <input type="radio" name="b10q1"><span class="option-label">Celui qui propose en premier emporte la décision.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b10q1','d')">
+            <input type="radio" name="b10q1"><span class="option-label">Celui qui pousse le plus fort obtient la signature.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Axiome assimilé. <strong>Celui qui pose les questions dirige l'entretien.</strong> Le questionnement n'est pas une simple collecte, c'est un <em>volant</em> qui permet d'orienter la conversation, de creuser, de valider, de hiérarchiser. Quand le vendeur questionne, c'est lui qui mène ; quand il monologue, c'est l'inverse.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse est <em>celui qui pose les questions dirige l'entretien</em>.</p>
+          <p>Parler beaucoup, c'est saturer le client d'informations sans savoir si elles le concernent. Proposer en premier, c'est tirer dans le brouillard. Pousser, c'est manipuler. La seule technique qui fonctionne sur la durée : <strong>questionner d'abord</strong> pour que la proposition tombe juste.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Identification de l'étape SBCA -->
+      <div class="question" data-qid="b10q2" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">// Question 2 — Cartographie SBCA</span>
+        <div class="q-text">Vous demandez au prospect : <em>« Si tout se passait comme vous l'imaginez, comment décririez-vous votre situation idéale dans 6 mois ? »</em>. Cette question correspond à quelle colonne de la découverte ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b10q2','a')">
+            <input type="radio" name="b10q2"><span class="option-label">SITUATION (le point de départ)</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b10q2','b')">
+            <input type="radio" name="b10q2"><span class="option-label">BESOINS (le manque à combler)</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b10q2','c')">
+            <input type="radio" name="b10q2"><span class="option-label">ATTENTES (le résultat espéré)</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b10q2','d')">
+            <input type="radio" name="b10q2"><span class="option-label">CONTRAINTES (les limites)</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Lecture précise. La projection « comment décririez-vous votre situation idéale » caractérise la 4ème colonne <strong>ATTENTES</strong>. C'est ce qui permet ensuite d'aligner la proposition sur la vision client. Sans cette colonne, vous proposez une solution techniquement bonne mais émotionnellement froide.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse était <em>ATTENTES</em>.</p>
+          <p>Pour distinguer les colonnes : <strong>Situation</strong> = le présent (« où en êtes-vous ? »), <strong>Besoins</strong> = le manque (« qu'est-ce qui ne va pas ? »), <strong>Contraintes</strong> = les limites (« quel budget, quel délai ? »), <strong>Attentes</strong> = le futur idéal (« comment ça ressemble si tout se passe bien ? »). La question posée projette le client dans 6 mois — c'est typiquement de l'<em>attente</em>.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Posture matrice -->
+      <div class="question" data-qid="b10q3" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 3 — Diagnostic de posture</span>
+        <div class="q-text">Un commercial écoute longuement le client, hoche la tête, mais n'oriente jamais la discussion ni ne propose de solution. Le RDV se termine sans suite. Quel cadran de la matrice Empathie/Directivité décrit ce profil ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b10q3','a')">
+            <input type="radio" name="b10q3"><span class="option-label">Vendeur Agressif (faible empathie / forte directivité)</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b10q3','b')">
+            <input type="radio" name="b10q3"><span class="option-label">Vendeur Passif (forte empathie / faible directivité)</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b10q3','c')">
+            <input type="radio" name="b10q3"><span class="option-label">Le Pilote Idéal (forte empathie / forte directivité)</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b10q3','d')">
+            <input type="radio" name="b10q3"><span class="option-label">Désengagé (faible empathie / faible directivité)</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Diagnostic correct. Forte écoute + faible directivité = <strong>Vendeur Passif</strong>. Il est sympathique, mais il <em>subit</em> l'entretien au lieu de le piloter. Le RDV se passe bien... et ne débouche sur rien. Erreur typique du commercial qui craint de « pousser ».</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse est <em>Vendeur Passif</em>.</p>
+          <p>Hocher la tête en écoutant sans jamais orienter, c'est de l'empathie pure sans directivité. Le client part content d'avoir été entendu, mais sans solution proposée. C'est un piège fréquent : confondre <em>être à l'écoute</em> et <em>laisser le client conduire</em>. Le pilote idéal écoute <strong>et</strong> oriente.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Multi questionnement -->
+      <div class="question" data-qid="b10q4" data-type="multi" data-correct="a,c,d" data-points="3">
+        <span class="q-num">// Question 4 — Règles d'or du questionnement</span>
+        <div class="q-text">Parmi ces affirmations sur le questionnement en phase Découverte, lesquelles sont JUSTES ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b10q4','a')">
+            <input type="checkbox"><span class="option-label">Privilégier des questions ouvertes (qui, quoi, comment, pourquoi).</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b10q4','b')">
+            <input type="checkbox"><span class="option-label">Enchaîner les questions en rafale pour ne pas laisser le client réfléchir.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b10q4','c')">
+            <input type="checkbox"><span class="option-label">Creuser au-delà de la première réponse pour atteindre les vrais enjeux.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b10q4','d')">
+            <input type="checkbox"><span class="option-label">Reformuler régulièrement pour valider la compréhension mutuelle.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b10q4','e')">
+            <input type="checkbox"><span class="option-label">Poser uniquement des questions fermées (oui/non) pour gagner du temps.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Trio de bonnes pratiques validé. <strong>Ouvertes / Creuser / Reformuler</strong> = les 3 réflexes du questionnement professionnel. Les questions en rafale et les questions fermées sont des pièges : la première sature le client, la seconde le fait répondre par monosyllabes sans lui faire <em>parler</em>.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Les 3 règles correctes étaient : <em>questions ouvertes, creuser, reformuler</em>.</p>
+          <p>Les questions en rafale et fermées sont des erreurs classiques : elles donnent l'illusion d'avancer rapidement, mais empêchent le client de développer ses vrais enjeux. <strong>Posez moins, mais creusez plus.</strong> Une seule bonne question ouverte vaut mieux que dix questions fermées.</p>
+        </template>
+      </div>
+
+      <!-- Q5 — Construction trame SBCA -->
+      <div class="question" data-qid="b10q5" data-type="text" data-points="3" data-min-chars="150">
+        <span class="q-num">// Question 5 — Atelier de construction</span>
+        <div class="q-text">Vous arrivez chez Mme Renard pour une étude PAC. Construisez une trame de 4 questions de découverte, une par colonne S.B.C.A. (Situation, Besoins, Contraintes, Attentes).</div>
+        <div class="text-rules">// Rédaction personnelle obligatoire — copier/coller désactivé · 150 caractères minimum</div>
+        <textarea class="answer" oninput="setText('b10q5',this.value)" placeholder="(S) ... (B) ... (C) ... (A) ..."></textarea>
+        <div class="char-counter" data-for="b10q5">0 / 150 caractères minimum</div>
+        <template data-fb="info">
+          <p><strong>// Trame type attendue :</strong></p>
+          <p><strong>(S — Situation) :</strong> <em>« Pour bien comprendre votre logement, pouvez-vous me dire quel type de chauffage vous avez aujourd'hui et depuis combien de temps il est installé ? »</em></p>
+          <p><strong>(B — Besoins) :</strong> <em>« Qu'est-ce qui vous a fait penser à envisager un changement ? Qu'est-ce qui ne vous convient plus dans votre installation actuelle ? »</em></p>
+          <p><strong>(C — Contraintes) :</strong> <em>« Quelles sont vos contraintes pour ce type de projet : budget, délais, contraintes techniques, autres travaux en cours ? »</em></p>
+          <p><strong>(A — Attentes) :</strong> <em>« Si on devait se revoir dans un an avec une nouvelle installation, qu'est-ce qui vous rendrait totalement satisfaite ? »</em></p>
+          <em>// Quatre questions ouvertes. Pas plus. Mais on creuse chaque réponse avant de passer à la suivante.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(10)">Valider le bloc 10</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(10)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Module Game &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// DÉBRIEFING</span>
+          <h2>// Bloc 10 — Découverte SBCA & posture</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">// Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 11 — MODULE GAME : L'ARÈNE TERRAIN (TACTIQUE)
+         ============================================================ -->
+    <section id="stage-11" class="stage">
+      <div class="eyebrow">// BLOC 11 / 12 · MISE EN SITUATION INTERACTIVE</div>
+      <h1 class="stage-title">L'arène <span class="accent">terrain</span></h1>
+      <p class="lede">
+        Plus de théorie. Vous allez maintenant enchaîner <strong>5 visites en porte-à-porte</strong>,
+        face à 5 prospects au comportement réaliste. Chaque réponse compte : votre choix d'accroche,
+        de question, de tactique influence la suite. Objectif : transformer un maximum de portes en RDV.
+      </p>
+
+      <!-- Briefing du game -->
+      <div id="game-briefing" class="card card-cours">
+        <h3>// BRIEFING — VOS OBJECTIFS DE LA JOURNÉE</h3>
+        <p>Vous allez frapper à 5 portes. Pour chacune, vous devrez prendre 4 à 6 décisions tactiques.
+        Vos choix s'enchaînent et déterminent <strong>l'humeur du prospect</strong>, <strong>les infos collectées</strong>
+        et au final, l'obtention ou non du RDV.</p>
+
+        <div class="grid grid-3" style="margin-top:18px">
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm)">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:8px">// OBJECTIF MINIMAL</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:var(--t-yellow);line-height:1">2 RDV</div>
+            <div style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">/ 5 portes</div>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm)">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:8px">// OBJECTIF SOLIDE</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:#ff9900;line-height:1">3 RDV</div>
+            <div style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">/ 5 portes</div>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm)">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:8px">// OBJECTIF EXCELLENCE</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:900;color:var(--t-green);line-height:1">4+ RDV</div>
+            <div style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">/ 5 portes</div>
+          </div>
+        </div>
+
+        <p style="margin-top:18px"><strong>// Règles tactiques :</strong></p>
+        <p style="margin:6px 0 0">
+          • Pas de retour arrière sur un choix (comme sur le terrain réel).<br>
+          • Chaque prospect a un profil et une mémoire : il <em>se souvient</em> de votre première réponse.<br>
+          • Vos points sont attribués selon la qualité de votre lecture du prospect, pas la signature finale.<br>
+          • Les 5 visites sont indépendantes : un échec sur la première ne pénalise pas la deuxième.
+        </p>
+
+        <div class="action-bar" style="margin-top:24px;border:none;padding-top:0">
+          <div></div>
+          <button class="btn btn-success" onclick="launchGame()">// Démarrer la simulation &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Container du game (apparaît après clic sur Démarrer) -->
+      <div id="game-arena" style="display:none">
+
+        <!-- HUD : compteur portes / RDV / progression -->
+        <div class="card" style="background:var(--t-surface);border:1px solid var(--t-line-strong);box-shadow:var(--t-shadow);position:sticky;top:80px;z-index:10">
+          <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;align-items:center">
+            <div style="text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:4px">// PORTE</div>
+              <div id="hud-door" style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--t-ink)">1 / 5</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:4px">// RDV OBTENUS</div>
+              <div id="hud-rdv" style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--t-green)">0</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:4px">// CONTACTS</div>
+              <div id="hud-contacts" style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--t-yellow)">0</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:4px">// SCORE GAME</div>
+              <div id="hud-score" style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#ff9900">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte prospect courante -->
+        <div id="game-prospect-card" class="card" style="margin-top:16px;background:var(--t-surface);border:1px solid var(--t-line-strong);box-shadow:var(--t-shadow)">
+          <div style="display:flex;align-items:center;gap:18px;margin-bottom:14px;flex-wrap:wrap">
+            <div id="prospect-avatar" style="width:64px;height:64px;background:linear-gradient(135deg,var(--t-green),var(--t-yellow));border-radius:50%;display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:900;color:#0a1018">?</div>
+            <div style="flex:1;min-width:200px">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:4px">// CIBLE EN VUE</div>
+              <h2 id="prospect-name" style="font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--t-ink);margin:0;text-transform:uppercase;letter-spacing:.02em">—</h2>
+              <p id="prospect-context" style="font-size:14px;color:var(--t-ink-soft);margin:6px 0 0">—</p>
+            </div>
+            <div id="mood-indicator" style="padding:8px 14px;background:var(--t-yellow-soft);border:1px solid var(--t-yellow);border-radius:99px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--t-yellow);letter-spacing:.05em">// HUMEUR : NEUTRE</div>
+          </div>
+
+          <!-- Narration de la situation courante -->
+          <div id="prospect-narration" style="padding:18px 22px;background:var(--t-surface-2);border-left:4px solid var(--t-green);border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:18px;font-style:italic;font-size:15px;line-height:1.6;color:var(--t-ink)">
+            La situation se met en place...
+          </div>
+
+          <!-- Réplique du prospect -->
+          <div id="prospect-quote" style="display:none;padding:14px 18px;background:rgba(255,255,255,.04);border:1px dashed var(--t-line-strong);border-radius:var(--radius-sm);margin-bottom:18px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-yellow);letter-spacing:.15em;margin-bottom:6px">// LE PROSPECT</div>
+            <div id="prospect-quote-text" style="font-size:16px;font-style:italic;color:var(--t-ink);line-height:1.5">—</div>
+          </div>
+
+          <!-- Question tactique posée au stagiaire -->
+          <div style="margin-bottom:14px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:8px">// VOTRE DÉCISION</div>
+            <div id="game-question" style="font-size:17px;font-weight:600;color:var(--t-ink);line-height:1.4">—</div>
+          </div>
+
+          <!-- Choix proposés -->
+          <div id="game-choices" class="options" style="margin-bottom:18px"></div>
+
+          <!-- Feedback immédiat après choix -->
+          <div id="game-feedback" style="display:none;padding:16px 20px;border-radius:var(--radius-sm);margin-bottom:18px;border-left:4px solid">
+            <div id="game-feedback-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin-bottom:6px">—</div>
+            <div id="game-feedback-text" style="font-size:14px;line-height:1.55">—</div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:12px">
+            <button id="game-next-btn" class="btn btn-success" style="display:none" onclick="gameNext()">// Suivant &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau de bord final -->
+      <div id="game-dashboard" style="display:none">
+
+        <div class="card" style="background:linear-gradient(135deg,#0a1018,#0f1825);border:1px solid var(--t-line-strong);box-shadow:0 0 60px rgba(0,255,136,.1);text-align:center">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.3em;margin-bottom:14px">// FIN DE JOURNÉE — TABLEAU DE BORD</div>
+          <h2 id="dashboard-mention" style="font-family:'Rajdhani',sans-serif;font-size:48px;font-weight:900;text-transform:uppercase;color:var(--t-green);margin-bottom:20px">—</h2>
+
+          <div class="grid grid-4" style="margin-top:14px">
+            <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:6px">// PORTES</div>
+              <div id="dash-doors" style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:900;color:var(--t-ink);line-height:1">5</div>
+            </div>
+            <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:6px">// CONTACTS</div>
+              <div id="dash-contacts" style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:900;color:var(--t-yellow);line-height:1">0</div>
+            </div>
+            <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:6px">// RDV</div>
+              <div id="dash-rdv" style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:900;color:var(--t-green);line-height:1">0</div>
+            </div>
+            <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:6px">// SCORE</div>
+              <div id="dash-score" style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:900;color:#ff9900;line-height:1">0</div>
+            </div>
+          </div>
+
+          <div id="dash-ratios" style="margin-top:24px;padding:18px;background:var(--t-surface-2);border-radius:var(--radius-sm);text-align:left">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:10px">// RATIOS DE LA JOURNÉE</div>
+            <div id="dash-ratios-content" style="font-size:14px;color:var(--t-ink);line-height:1.7">—</div>
+          </div>
+
+          <div id="dash-debrief" style="margin-top:18px;padding:18px;background:var(--t-green-soft);border:1px solid var(--t-green);border-radius:var(--radius-sm);text-align:left">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:10px">// DÉBRIEF DU TERRAIN</div>
+            <div id="dash-debrief-content" style="font-size:14px;color:var(--t-ink);line-height:1.6">—</div>
+          </div>
+
+          <div id="dash-visits" style="margin-top:24px;text-align:left">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-green);letter-spacing:.1em;margin-bottom:14px">// DÉTAIL DES VISITES</div>
+            <div id="dash-visits-list"></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="restartGame()">// Recommencer la simulation</button>
+            <button class="btn btn-accent" onclick="nextStage()">// Plan de Match &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 12 — PLAN DE MATCH TERRAIN (FINAL, IMPRIMABLE)
+         ============================================================ -->
+    <section id="stage-12" class="stage">
+      <div class="eyebrow">// BLOC 12 / 12 · LIVRABLE FINAL</div>
       <h1 class="stage-title">Mon plan <span class="accent">de match</span></h1>
       <p class="lede">
         Ce qui ne s'écrit pas ne se fait pas. Voici votre engagement personnel, à imprimer
@@ -2633,7 +3391,7 @@ body.theme-tactical .badge-block.current{
           </div>
           <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
             <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:8px">// BLOCS VALIDÉS</div>
-            <div id="finalBlocks" style="font-family:'Rajdhani',sans-serif;font-weight:900;font-size:48px;color:var(--t-yellow);line-height:1">0 / 8</div>
+            <div id="finalBlocks" style="font-family:'Rajdhani',sans-serif;font-weight:900;font-size:48px;color:var(--t-yellow);line-height:1">0 / 11</div>
             <div style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">Hors briefing</div>
           </div>
           <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
@@ -2747,17 +3505,72 @@ body.theme-tactical .badge-block.current{
       <div class="action-bar">
         <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <button class="btn btn-success" onclick="printPlan()">// Imprimer mon Plan de Match</button>
+          <button class="btn btn-success" onclick="printMatchPlan()">// PDF n°1 — Mon Plan de Match</button>
+          <button class="btn btn-accent" onclick="printFormateurBilan()">// PDF n°2 — Bilan formateur</button>
         </div>
       </div>
 
+      <!-- Consigne Teams -->
+      <div class="card" style="margin-top:32px;background:var(--t-yellow-soft);border:2px solid var(--t-yellow);box-shadow:0 0 30px rgba(255,212,0,.15)">
+        <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap">
+          <div style="width:56px;height:56px;background:var(--t-yellow);border-radius:12px;display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-weight:900;font-size:28px;color:#0a1018;flex-shrink:0">!</div>
+          <div style="flex:1;min-width:240px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--t-yellow);text-transform:uppercase;margin-bottom:8px">// Action obligatoire en fin de session</div>
+            <h3 style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--t-ink);margin-bottom:12px;text-transform:uppercase;letter-spacing:.02em">Envoi des 2 PDF à votre formateur</h3>
+            <p style="color:var(--t-ink);margin-bottom:10px;font-size:14px;line-height:1.6">
+              Une fois vos 2 PDF générés (Plan de Match + Bilan formateur), vous devez les envoyer à
+              <strong style="color:var(--t-yellow)">M. Thierry LEDEUX</strong> via <strong>Microsoft Teams</strong>.
+            </p>
+            <p style="color:var(--t-ink-soft);font-size:13px;margin:0">
+              Procédure : ouvrir Teams &rarr; rechercher « Thierry Ledeux » &rarr; envoyer un message direct
+              avec les 2 fichiers en pièce jointe et la mention <em>« Étude de cas Eco Conso Habitat — [Votre Nom] »</em>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== BILAN FORMATEUR (caché à l'écran, visible à l'impression PDF n°2) ===== -->
+      <div id="formateurBilan" class="formateur-bilan">
+        <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:14px;margin-bottom:24px">
+          <div style="font-family:monospace;font-size:11px;letter-spacing:.18em;color:#666;text-transform:uppercase">TMK Performances · Eco Conso Habitat</div>
+          <h1 style="font-family:Georgia,serif;font-size:30px;font-weight:900;margin:8px 0 6px;color:#000">Bilan formateur — Étude de cas</h1>
+          <p style="color:#666;font-size:13px;margin:0">À transmettre à M. Thierry LEDEUX via Microsoft Teams</p>
+        </div>
+
+        <table style="width:100%;margin-bottom:18px;font-size:13px;border-collapse:collapse">
+          <tr><td style="padding:6px 10px;background:#f0f0f0;font-weight:700;width:35%">Stagiaire</td><td id="bilan-name" style="padding:6px 10px;border:1px solid #ddd">—</td></tr>
+          <tr><td style="padding:6px 10px;background:#f0f0f0;font-weight:700">Date de la session</td><td id="bilan-date" style="padding:6px 10px;border:1px solid #ddd">—</td></tr>
+          <tr><td style="padding:6px 10px;background:#f0f0f0;font-weight:700">Secteur</td><td id="bilan-secteur" style="padding:6px 10px;border:1px solid #ddd">—</td></tr>
+          <tr><td style="padding:6px 10px;background:#f0f0f0;font-weight:700">Score global</td><td id="bilan-score" style="padding:6px 10px;border:1px solid #ddd;font-weight:700">—</td></tr>
+        </table>
+
+        <h2 style="font-family:Georgia,serif;font-size:18px;font-weight:700;margin:24px 0 10px;color:#000;border-bottom:1px solid #000;padding-bottom:4px">1. Détail des blocs validés</h2>
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <thead>
+            <tr style="background:#000;color:#fff"><th style="padding:8px 10px;text-align:left">Bloc</th><th style="padding:8px 10px;text-align:left">Score</th><th style="padding:8px 10px;text-align:left">%</th></tr>
+          </thead>
+          <tbody id="bilan-blocks"></tbody>
+        </table>
+
+        <h2 style="font-family:Georgia,serif;font-size:18px;font-weight:700;margin:24px 0 10px;color:#000;border-bottom:1px solid #000;padding-bottom:4px">2. Réponses libres rédigées</h2>
+        <div id="bilan-answers"></div>
+
+        <h2 style="font-family:Georgia,serif;font-size:18px;font-weight:700;margin:24px 0 10px;color:#000;border-bottom:1px solid #000;padding-bottom:4px">3. Résultats du module Game (Arène terrain)</h2>
+        <div id="bilan-game"></div>
+
+        <p style="margin-top:32px;font-size:11px;color:#666;text-align:center;border-top:1px solid #ddd;padding-top:14px">
+          Document généré automatiquement à l'issue de l'étude de cas Eco Conso Habitat — TMK Performances
+        </p>
+      </div>
+
       <!-- Carte de fin -->
-      <div class="card" style="margin-top:48px;text-align:center;background:var(--t-surface-2);border:1px solid var(--t-line-strong)">
+      <div class="card" style="margin-top:32px;text-align:center;background:var(--t-surface-2);border:1px solid var(--t-line-strong)">
         <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;color:var(--t-green);margin-bottom:16px">// FIN DE MISSION</div>
         <h3 style="font-family:'Fraunces',serif;font-weight:700;font-size:28px;color:var(--t-ink);margin-bottom:12px">Bravo. La théorie est posée.<br>Reste l'essentiel : <em style="color:var(--t-green)">le terrain</em>.</h3>
         <p style="color:var(--t-ink-soft);max-width:600px;margin:0 auto">
-          Vous avez parcouru 9 blocs, traité plus de 30 questions, et structuré votre Plan de Match.
-          Ce document n'a de valeur que si vous le mettez en action. À vous de jouer.
+          Vous avez parcouru 12 blocs, traité plus de 50 questions et un module de simulation,
+          puis structuré votre Plan de Match. Ce document n'a de valeur que si vous le mettez en action.
+          À vous de jouer.
         </p>
       </div>
     </section>
@@ -2771,10 +3584,11 @@ body.theme-tactical .badge-block.current{
    ========================================================= */
 const STATE={
   current:0,
-  total:10, // stage-0 (cover) + 9 blocs + stage final
+  total:13, // stage-0 (cover) + 12 blocs/sections
   score:0,
   maxScore:0,
-  blocks:{}
+  blocks:{},
+  gameResults:null // résultats du module Game
 };
 
 function setStage(n){
@@ -2783,14 +3597,16 @@ function setStage(n){
   if(!next)return;
   next.classList.add('active');
   STATE.current=n;
-  // Theme switch (blocs 6+ sont en charte tactique)
-  if(n>=6 && n<=9){
+  // Theme switch (blocs 6 à 12 sont en charte tactique)
+  if(n>=6 && n<=12){
     document.body.classList.add('theme-tactical');
   }else{
     document.body.classList.remove('theme-tactical');
   }
-  // Mise à jour du bilan final si on arrive sur le stage 9
-  if(n===9){updateFinalSummary()}
+  // Démarrer le Game si on arrive sur le stage 11
+  if(n===11 && typeof startGame==='function')startGame();
+  // Mise à jour du bilan final si on arrive sur le stage 12
+  if(n===12){updateFinalSummary()}
   updateProgress();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2800,7 +3616,7 @@ function updateFinalSummary(){
   document.getElementById('finalScore').textContent=STATE.score+' / '+STATE.maxScore;
   const pct=STATE.maxScore>0?Math.round((STATE.score/STATE.maxScore)*100):0;
   document.getElementById('finalScorePct').textContent=pct+'% de réussite';
-  document.getElementById('finalBlocks').textContent=blocksValidated+' / 8';
+  document.getElementById('finalBlocks').textContent=blocksValidated+' / 11';
   let mention="À retravailler";
   if(pct>=80)mention="EXCELLENT";
   else if(pct>=65)mention="SOLIDE";
@@ -2809,9 +3625,9 @@ function updateFinalSummary(){
 }
 
 function updateProgress(){
-  const pct=Math.min(100,(STATE.current/9)*100);
+  const pct=Math.min(100,(STATE.current/12)*100);
   document.getElementById('progressFill').style.width=pct+'%';
-  document.getElementById('progressLabel').textContent=STATE.current+' / 9';
+  document.getElementById('progressLabel').textContent=STATE.current+' / 12';
   document.getElementById('scoreVal').textContent=STATE.score;
 }
 
@@ -2855,8 +3671,32 @@ function setText(qid,val){
   const q=document.querySelector(`[data-qid="${qid}"]`);
   if(!q)return;
   q.dataset.userAnswer=val;
-  if(val.trim().length>10)q.classList.add('answered');
+  // Compteur de caractères visible
+  const counter=q.querySelector('.char-counter');
+  const minChars=parseInt(q.dataset.minChars||"80",10);
+  const len=val.trim().length;
+  if(counter){
+    counter.textContent=len+' / '+minChars+' caractères minimum';
+    counter.classList.toggle('valid',len>=minChars);
+    counter.classList.toggle('invalid',len>0 && len<minChars);
+  }
+  if(len>=minChars)q.classList.add('answered');
   else q.classList.remove('answered');
+}
+
+// Bloquer copier/coller sur les textareas (rédaction obligatoire)
+function blockTextareaPaste(){
+  document.querySelectorAll('textarea.answer').forEach(t=>{
+    ['paste','drop','copy','cut','contextmenu'].forEach(evt=>{
+      t.addEventListener(evt,e=>{
+        e.preventDefault();
+        // Petit feedback visuel discret
+        t.style.borderColor='var(--c-danger)';
+        setTimeout(()=>{t.style.borderColor=''},400);
+        return false;
+      });
+    });
+  });
 }
 
 /* =========================================================
@@ -2896,8 +3736,9 @@ function validateBlock(blockId){
         if(userSet.has(o.dataset.oid) && !correctSet.has(o.dataset.oid))o.classList.add('incorrect');
       });
     }else if(type==="text"){
-      // Pour les questions ouvertes, on attribue les points si la réponse fait minimum 30 caractères
-      isCorrect=userAnswer.trim().length>=30;
+      // Pour les questions ouvertes : minimum de caractères défini par data-min-chars (80 par défaut)
+      const minChars=parseInt(q.dataset.minChars||"80",10);
+      isCorrect=userAnswer.trim().length>=minChars;
       feedbackKey="info"; // les questions ouvertes ont toujours un retour neutre
     }
 
@@ -2994,16 +3835,914 @@ function retryBlock(blockId){
 /* =========================================================
    PLAN DE MATCH — IMPRESSION
    ========================================================= */
-function printPlan(){
-  // Synchroniser les inputs avant impression
-  window.print();
+/* =========================================================
+   IMPRESSION — DOUBLE PDF
+   1. Plan de Match personnel (engagement)
+   2. Bilan formateur (scores, réponses, résultats Game)
+   ========================================================= */
+function printMatchPlan(){
+  document.body.classList.add('print-mode-plan');
+  document.body.classList.remove('print-mode-bilan');
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>document.body.classList.remove('print-mode-plan'),500);
+  },100);
+}
+
+function printFormateurBilan(){
+  // Construire le bilan formateur AVANT impression
+  buildFormateurBilan();
+  document.body.classList.add('print-mode-bilan');
+  document.body.classList.remove('print-mode-plan');
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>document.body.classList.remove('print-mode-bilan'),500);
+  },100);
+}
+
+function buildFormateurBilan(){
+  // Récupérer le nom et la date saisis dans le plan de match
+  const matchInputs=document.querySelectorAll('#matchPlan input[type="text"]');
+  const stagiaireName=matchInputs[0]?.value||'(Nom non renseigné)';
+  const stagiaireDate=matchInputs[1]?.value||new Date().toLocaleDateString('fr-FR');
+  const secteur=matchInputs[2]?.value||'(Secteur non renseigné)';
+
+  document.getElementById('bilan-name').textContent=stagiaireName;
+  document.getElementById('bilan-date').textContent=stagiaireDate;
+  document.getElementById('bilan-secteur').textContent=secteur;
+
+  // Score global
+  const pct=STATE.maxScore>0?Math.round((STATE.score/STATE.maxScore)*100):0;
+  document.getElementById('bilan-score').textContent=STATE.score+' / '+STATE.maxScore+' ('+pct+'%)';
+
+  // Détail des blocs
+  const blockNames={
+    1:'Diagnostic de secteur',
+    2:'Qualification IPT',
+    3:'Organisation du temps',
+    4:'Suivi & Relances',
+    5:'Réseau & Recommandations',
+    6:'Méthode A.D.R.',
+    7:'4 profils + A.C.C.R.',
+    8:'Tunnel de conversion',
+    9:'Architecture de la vente',
+    10:'Découverte SBCA + posture'
+  };
+  const blocksList=document.getElementById('bilan-blocks');
+  blocksList.innerHTML=Object.keys(blockNames).map(id=>{
+    const b=STATE.blocks[id];
+    if(!b)return `<tr><td>Bloc ${id} — ${blockNames[id]}</td><td style="color:#999">Non validé</td><td>—</td></tr>`;
+    const pct=b.max>0?Math.round((b.score/b.max)*100):0;
+    return `<tr><td>Bloc ${id} — ${blockNames[id]}</td><td>${b.score} / ${b.max}</td><td>${pct}%</td></tr>`;
+  }).join('');
+
+  // Réponses libres aux questions text
+  const textAnswers=[];
+  document.querySelectorAll('.question[data-type="text"]').forEach(q=>{
+    const qid=q.dataset.qid;
+    const qtext=q.querySelector('.q-text')?.textContent.trim()||'';
+    const ans=q.dataset.userAnswer||'(non renseignée)';
+    textAnswers.push({qid,qtext,ans});
+  });
+  document.getElementById('bilan-answers').innerHTML=textAnswers.map(a=>`
+    <div style="margin-bottom:14px;padding:10px 14px;background:#f5f5f5;border-left:3px solid #333">
+      <div style="font-size:12px;color:#666;margin-bottom:4px"><strong>${a.qid.toUpperCase()}</strong> — ${a.qtext}</div>
+      <div style="font-size:13px;color:#000;white-space:pre-wrap">${a.ans||'(vide)'}</div>
+    </div>
+  `).join('');
+
+  // Résultats du Game
+  const gameBox=document.getElementById('bilan-game');
+  if(STATE.gameResults){
+    const g=STATE.gameResults;
+    gameBox.innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+        <div style="padding:10px;background:#f5f5f5;text-align:center"><div style="font-size:11px;color:#666">RDV</div><div style="font-size:22px;font-weight:700">${g.rdv} / ${PROSPECTS.length}</div></div>
+        <div style="padding:10px;background:#f5f5f5;text-align:center"><div style="font-size:11px;color:#666">Contacts</div><div style="font-size:22px;font-weight:700">${g.contacts}</div></div>
+        <div style="padding:10px;background:#f5f5f5;text-align:center"><div style="font-size:11px;color:#666">Échanges</div><div style="font-size:22px;font-weight:700">${g.echanges}</div></div>
+        <div style="padding:10px;background:#f5f5f5;text-align:center"><div style="font-size:11px;color:#666">Score Game</div><div style="font-size:22px;font-weight:700">${g.score}</div></div>
+      </div>
+      <div style="font-size:13px;margin-bottom:12px"><strong>Mention :</strong> ${g.mention}</div>
+      <div style="font-size:13px;margin-bottom:12px"><strong>Ratios :</strong> Portes→Contacts ${g.ratios.contacts_pct}% · Contacts→Échanges ${g.ratios.echanges_pct}% · Échanges→RDV ${g.ratios.rdv_pct}%</div>
+      <div style="font-size:13px"><strong>Détail des visites :</strong></div>
+      <ul style="font-size:12px;margin-top:6px;padding-left:18px">
+        ${g.visits.map((v,i)=>`<li style="margin-bottom:4px">Porte ${i+1} — ${v.prospect} (${v.profile}) : <strong>${v.rdv?'RDV obtenu':'pas de RDV'}</strong> · ${v.score} pts</li>`).join('')}
+      </ul>
+    `;
+  }else{
+    gameBox.innerHTML='<p style="color:#999;font-style:italic">Module Game non complété.</p>';
+  }
 }
 
 /* =========================================================
    INITIALISATION
    ========================================================= */
+/* =========================================================
+   MODULE GAME : L'ARÈNE TERRAIN
+   5 prospects, scénarios évolutifs avec mémoire d'état
+   ========================================================= */
+const GAME={
+  state:'idle', // idle | running | finished
+  doorIdx:0,
+  rdv:0,
+  contacts:0,
+  echanges:0,
+  score:0,
+  log:[], // historique de chaque visite
+  current:null, // prospect courant
+  step:0, // étape courante dans le scénario
+  mood:'neutre', // froid | neutre | tiede | chaud | bloque
+  collected:[], // infos collectées sur le prospect (S, B, C, A)
+  tag:null // tag de chemin emprunté (ex: 'forced','listened','soft')
+};
+
+const PROSPECTS=[
+  // PROSPECT 1 — Mme DURAND, 62 ans, profil MÉFIANT
+  {
+    id:'p1',
+    name:'Mme DURAND',
+    avatar:'D',
+    context:'Maison individuelle 1978, propriétaire occupante. Bras croisés sur le pas de la porte. Expression fermée.',
+    profile:'Méfiant',
+    initialQuote:"Oui, qu'est-ce que vous voulez ? J'ai pas demandé de visite, hein.",
+    steps:[
+      // Étape 0 — Accroche
+      {
+        question:"Comment ouvrez-vous la conversation ?",
+        choices:[
+          {
+            label:"« Bonjour Madame, je viens vous proposer notre offre du moment sur les pompes à chaleur, vous êtes éligible aux aides ! »",
+            score:-3,
+            mood:'bloque',
+            tag:'commercial',
+            feedback:{type:'bad',title:"// ÉCHEC D'ENGAGEMENT",text:"Approche commerciale dès la première phrase : Mme Durand déteste qu'on lui « propose » quelque chose. Elle se ferme totalement."}
+          },
+          {
+            label:"« Bonjour Madame, je m'appelle [Prénom], je travaille pour Eco Conso Habitat. Je passe dans le quartier pour informer les propriétaires des nouvelles aides sur le chauffage. Je peux vous poser une ou deux questions rapides ? »",
+            score:3,
+            mood:'neutre',
+            tag:'soft',
+            feedback:{type:'good',title:"// ACCROCHE A.D.R. CALIBRÉE",text:"Approche professionnelle, courte, non commerciale. La demande d'autorisation polie désamorce sa méfiance initiale."}
+          },
+          {
+            label:"« Bonjour ! Excusez-moi de vous déranger... Vous avez 5 minutes ? J'ai un super produit révolutionnaire à vous montrer ! »",
+            score:-2,
+            mood:'bloque',
+            tag:'pushy',
+            feedback:{type:'bad',title:"// TROP COMMERCIAL",text:"« Super produit révolutionnaire » est exactement ce qu'un méfiant déteste entendre. Vocabulaire de baratineur."}
+          }
+        ]
+      },
+      // Étape 1 — Réaction (dépend du tag de l'étape 0)
+      {
+        question:"Sa réaction est ferme. Comment réagissez-vous ?",
+        getQuote:(s)=>{
+          if(s.tag==='soft')return "Bon... allez-y, posez vos questions. Mais je vous préviens, je n'ai pas le temps.";
+          return "Non mais sérieusement, j'en ai marre des démarcheurs. Je vais vous arrêter tout de suite.";
+        },
+        choices:[
+          {
+            label:"« Je comprends parfaitement, vous n'êtes pas la première à me le dire. Qu'est-ce qui vous a fait dire ça ? Vous avez eu une mauvaise expérience récemment ? »",
+            score:3,
+            mood:'tiede',
+            tag:'accr',
+            feedback:{type:'good',title:"// A.C.C.R. APPLIQUÉ",text:"Vous avez accueilli sans contredire, puis cherché à comprendre. C'est exactement la séquence A.C.C.R. avec un Méfiant."}
+          },
+          {
+            label:"« Mais Madame, on n'est pas des démarcheurs ! On est sérieux, on travaille avec [Marque]. »",
+            score:-2,
+            mood:'bloque',
+            tag:'defend',
+            feedback:{type:'bad',title:"// VOUS VOUS DÉFENDEZ",text:"En vous justifiant, vous validez sa méfiance et vous installez un rapport de force. Le Méfiant n'a pas besoin d'arguments d'autorité, il a besoin d'écoute."}
+          },
+          {
+            label:"« Très bien, je vous laisse. Bonne journée Madame. »",
+            score:-1,
+            mood:'bloque',
+            tag:'flee',
+            feedback:{type:'info',title:"// VOUS ABANDONNEZ",text:"Trop tôt. Avec un Méfiant, le « non » initial est souvent un test. Une réponse calme et empathique aurait pu débloquer la situation."}
+          }
+        ]
+      },
+      // Étape 2 — Découverte (dépend de l'étape 1)
+      {
+        question:"Elle commence à se détendre légèrement. Quelle est votre prochaine question ?",
+        getQuote:(s)=>{
+          if(s.tag==='accr')return "Bah... oui, en fait l'année dernière on a fait poser des panneaux solaires, on s'est fait avoir sur le contrat. Depuis je me méfie.";
+          if(s.tag==='defend')return "Écoutez, c'est pas la peine d'insister. Je n'ai pas confiance, point.";
+          return "Je vous dis, je suis pressée.";
+        },
+        skipIf:(s)=>s.tag==='flee',
+        choices:[
+          {
+            label:"« Je comprends, c'est marquant comme expérience. Et au-delà des panneaux, comment vous chauffez-vous aujourd'hui dans la maison ? »",
+            score:3,
+            collect:'S',
+            tag:'discover',
+            feedback:{type:'good',title:"// PIVOT VERS LA DÉCOUVERTE",text:"Vous reconnaissez son ressenti puis basculez sur S (Situation). Question ouverte, non commerciale, qui la fait parler."}
+          },
+          {
+            label:"« Justement, nous on est totalement différents : pas de démarchage agressif, devis gratuit, tout transparent ! »",
+            score:-1,
+            tag:'pitch',
+            feedback:{type:'bad',title:"// VOUS PITCHEZ TROP TÔT",text:"Vous sortez votre argumentaire alors qu'elle vient de partager une blessure. C'est insensible et prématuré."}
+          },
+          {
+            label:"« Et vous, qu'est-ce qui ne fonctionne pas avec votre installation actuelle ? »",
+            score:2,
+            collect:'B',
+            tag:'fastB',
+            feedback:{type:'info',title:"// SAUT DIRECT AUX BESOINS",text:"Question correcte mais vous brûlez l'étape Situation. Pas d'erreur grave, mais vous risquez de manquer de contexte."}
+          }
+        ]
+      },
+      // Étape 3 — Conclusion / proposition de RDV
+      {
+        question:"L'échange a duré 4 minutes. Elle a partagé des informations utiles. Comment closez-vous ?",
+        getQuote:(s)=>{
+          if(s.tag==='discover')return "On a une vieille chaudière au fioul de 1995, ça nous coûte cher. On y a pensé... mais avec ce qu'on a vécu, j'ose plus.";
+          if(s.tag==='fastB')return "La chaudière est ancienne, ça consomme énormément. Mais bon...";
+          return "Bof. Faut voir.";
+        },
+        skipIf:(s)=>s.tag==='flee'||s.tag==='defend',
+        choices:[
+          {
+            label:"« Je comprends votre prudence. Justement, on propose une étude technique gratuite, sans engagement. Ça vous donne une vision claire et vous décidez après. On peut convenir d'un créneau cette semaine ou la suivante ? »",
+            score:5,
+            rdv:true,
+            tag:'softclose',
+            feedback:{type:'good',title:"// RDV OBTENU",text:"Closing parfait : vous reconnaissez sa prudence, vous proposez un cadre rassurant (gratuit, sans engagement), et vous offrez un choix de créneau plutôt qu'une question fermée. Avec un Méfiant, c'est la seule approche qui fonctionne."}
+          },
+          {
+            label:"« Vu votre situation, je vous fais un devis tout de suite ? On peut signer rapidement avec les aides actuelles. »",
+            score:-2,
+            rdv:false,
+            tag:'forceclose',
+            feedback:{type:'bad',title:"// CLOSING FORCÉ",text:"Vous avez tout cassé en 30 secondes. Pour un Méfiant, parler de « signer rapidement » réveille immédiatement le souvenir de l'arnaque des panneaux solaires. Elle ferme la porte."}
+          },
+          {
+            label:"« Réfléchissez-y, je vous laisse ma carte. Vous me rappellerez si ça vous intéresse. »",
+            score:1,
+            rdv:false,
+            tag:'noclose',
+            feedback:{type:'info',title:"// PAS DE CLOSING",text:"Ne jamais quitter un prospect sans une autorisation de relance ou un prochain contact fixé. Sans engagement réciproque, votre carte finira à la poubelle."}
+          }
+        ]
+      }
+    ]
+  },
+
+  // PROSPECT 2 — M. ALVAREZ, 45 ans, profil PRESSÉ
+  {
+    id:'p2',
+    name:'M. ALVAREZ',
+    avatar:'A',
+    context:'Maison de 1985, propriétaire. Vous le voyez en train de charger sa voiture. Il regarde sa montre.',
+    profile:'Pressé',
+    initialQuote:"Oui ? Je suis en retard, j'ai 30 secondes, qu'est-ce que vous voulez ?",
+    steps:[
+      {
+        question:"Comment vous adaptez-vous à cette contrainte de temps ?",
+        choices:[
+          {
+            label:"« 30 secondes me suffisent. Je passe pour informer les propriétaires sur les aides au remplacement de chauffage. Vous y avez déjà pensé ? »",
+            score:3,
+            mood:'tiede',
+            tag:'concise',
+            feedback:{type:'good',title:"// FORMAT ADAPTÉ",text:"Vous prenez sa contrainte au sérieux et la retournez à votre avantage. Question directe et fermée, parfaite pour qualifier en un échange."}
+          },
+          {
+            label:"« Je comprends, je vais essayer d'être bref. Donc voilà, on travaille sur les pompes à chaleur, c'est très intéressant car... »",
+            score:-2,
+            mood:'bloque',
+            tag:'verbose',
+            feedback:{type:'bad',title:"// VOUS DÉLAYEZ",text:"Vous lui annoncez que vous serez bref... puis vous démarrez un long pitch. Il a déjà décroché."}
+          },
+          {
+            label:"« Bon écoutez, je repasse demain alors. Quand est-ce que vous êtes là ? »",
+            score:0,
+            mood:'neutre',
+            tag:'reschedule',
+            feedback:{type:'info',title:"// REPLI TACTIQUE",text:"Choix valable mais sous-optimal : un Pressé peut être qualifié en 30 secondes si vous savez condenser. Reprogrammer perd potentiellement une opportunité."}
+          }
+        ]
+      },
+      {
+        question:"Sa réaction :",
+        getQuote:(s)=>{
+          if(s.tag==='concise')return "Ouais, on a une vieille chaudière au gaz. On en avait parlé avec ma femme. Mais bon, là je n'ai vraiment pas le temps.";
+          if(s.tag==='verbose')return "Bon, vous allez devoir partir, j'ai pas le temps. Désolé.";
+          return "Demain je suis là à partir de 18h.";
+        },
+        skipIf:(s)=>s.tag==='reschedule',
+        choices:[
+          {
+            label:"« Parfait. Je vous propose 20 minutes en début de soirée cette semaine ou la suivante : c'est quand votre femme est là, comme ça on étudie ensemble. Mardi ou jeudi vers 19h ? »",
+            score:5,
+            rdv:true,
+            tag:'precise',
+            feedback:{type:'good',title:"// RDV OBTENU",text:"Vous avez tout fait juste : durée annoncée précise (20 min), implication de la femme (co-décideuse), et choix entre 2 créneaux (technique de la double alternative)."}
+          },
+          {
+            label:"« Bon je vous laisse mes coordonnées, vous m'appellerez quand vous serez disponible. »",
+            score:-1,
+            rdv:false,
+            tag:'opensluice',
+            feedback:{type:'bad',title:"// PROSPECT PERDU",text:"Le Pressé n'a pas le temps de rappeler. Sans engagement réciproque sur une date précise, c'est non."}
+          },
+          {
+            label:"« Si je vous laisse mon numéro, est-ce que je peux vous rappeler vendredi à 18h pour fixer un créneau ? »",
+            score:3,
+            rdv:false,
+            tag:'callback',
+            feedback:{type:'info',title:"// AUTORISATION DE RELANCE",text:"Pas de RDV immédiat mais autorisation de rappel précise et engagée. C'est mieux qu'une carte de visite, mais moins efficace qu'un créneau ferme."}
+          }
+        ]
+      },
+      {
+        question:"Avant de partir, vous voulez sécuriser le RDV. Que faites-vous ?",
+        skipIf:(s)=>s.tag!=='precise',
+        getQuote:(s)=>"D'accord, jeudi 19h ça me va. Mais 20 minutes maximum hein.",
+        choices:[
+          {
+            label:"« Parfait. Pour gagner du temps jeudi, qu'est-ce qui est le plus important pour vous : le confort, l'économie sur la facture, ou les deux ? »",
+            score:3,
+            collect:'A',
+            tag:'preempt',
+            feedback:{type:'good',title:"// RDV PRÉ-PRÉPARÉ",text:"Excellente initiative : vous récoltez une info clé d'attentes, et vous donnez l'impression d'un professionnel qui vient préparé. Ça augmente le taux de présence au RDV."}
+          },
+          {
+            label:"« Très bien, à jeudi 19h. »",
+            score:1,
+            tag:'minimal',
+            feedback:{type:'info',title:"// RDV NON PRÉ-CADRÉ",text:"Suffisant mais perdez l'occasion de rendre le RDV plus efficace en récupérant un élément de cadrage avant la rencontre."}
+          }
+        ]
+      }
+    ]
+  },
+
+  // PROSPECT 3 — M. ET MME LEROUX, ~55 ans, profil CURIEUX (couple)
+  {
+    id:'p3',
+    name:'Couple LEROUX',
+    avatar:'L',
+    context:'Maison de 1990, propriétaires occupants. Mme Leroux ouvre, M. Leroux apparaît derrière elle. Posture ouverte des deux côtés.',
+    profile:'Curieux',
+    initialQuote:"Bonjour ! Vous venez pour quoi ? Une enquête ?",
+    steps:[
+      {
+        question:"Premier contact, ils semblent ouverts. Comment engagez-vous ?",
+        choices:[
+          {
+            label:"« Bonjour ! Je passe dans le quartier pour informer les propriétaires des nouvelles aides au chauffage. Je peux vous poser deux questions rapides ? »",
+            score:2,
+            mood:'tiede',
+            tag:'standard',
+            feedback:{type:'info',title:"// ACCROCHE STANDARD",text:"Correcte mais peu différenciante face à un Curieux. Vous auriez pu être plus accrocheur en piquant leur curiosité naturelle."}
+          },
+          {
+            label:"« Bonjour ! Je travaille pour Eco Conso Habitat. Je suis dans le quartier pour les nouvelles aides chauffage. Vous savez que beaucoup de vos voisins en bénéficient sans le savoir ? »",
+            score:4,
+            mood:'chaud',
+            tag:'curio',
+            feedback:{type:'good',title:"// HAMEÇON ADAPTÉ",text:"Vous avez activé le levier « curiosité + comparaison sociale » : exactement ce qui marche avec un Curieux. Ils vont vouloir en savoir plus."}
+          },
+          {
+            label:"« Bonjour, on a une promotion exceptionnelle ce mois-ci sur les pompes à chaleur, vous voulez voir notre catalogue ? »",
+            score:-2,
+            mood:'neutre',
+            tag:'commercial',
+            feedback:{type:'bad',title:"// VOUS VENDEZ TROP TÔT",text:"Avec un Curieux, vous tuez la conversation en commençant par une promotion. Il avait envie d'apprendre, vous lui vendez un catalogue."}
+          }
+        ]
+      },
+      {
+        question:"Ils vous invitent à entrer. Vous êtes assis dans le salon. Première question de découverte ?",
+        getQuote:(s)=>{
+          if(s.tag==='curio')return "Ah bon ? Quelles aides ? On nous a parlé de MaPrimeRénov mais on n'a pas trop creusé.";
+          if(s.tag==='standard')return "Allez-y, on vous écoute.";
+          return "Bon, on regarde, mais on ne s'engage à rien.";
+        },
+        choices:[
+          {
+            label:"« Pour bien orienter mes infos, j'aimerais comprendre votre situation : quel système de chauffage avez-vous aujourd'hui ? »",
+            score:3,
+            collect:'S',
+            tag:'situation',
+            feedback:{type:'good',title:"// COLONNE S — SITUATION",text:"Démarrage classique et solide. Vous remplissez la 1ère colonne S.B.C.A."}
+          },
+          {
+            label:"« Vous savez exactement combien vous payez de chauffage par an ? »",
+            score:1,
+            tag:'numbers',
+            feedback:{type:'info',title:"// QUESTION TROP DIRECTIVE",text:"Question fermée, presque inquisitrice. Avec un Curieux, mieux vaut commencer ouvert et large."}
+          },
+          {
+            label:"« Laissez-moi vous présenter notre gamme de produits, ça va vous aider à comprendre. »",
+            score:-2,
+            tag:'pitch',
+            feedback:{type:'bad',title:"// VOUS PITCHEZ",text:"Vous reculez de plusieurs étapes : on est en Découverte, pas en Proposition. Plus vous parlez, plus vous perdez le fil de leurs vrais besoins."}
+          }
+        ]
+      },
+      {
+        question:"Ils ont expliqué leur installation. M. Leroux dit : « Notre chaudière fioul date de 2002, elle marche encore mais elle nous coûte les yeux de la tête. » Vous enchaînez avec :",
+        skipIf:(s)=>s.tag==='pitch',
+        choices:[
+          {
+            label:"« Ça fait combien environ par an ? Et qu'est-ce qui vous freine principalement aujourd'hui pour changer : le budget initial, la peur de mal choisir, ou autre chose ? »",
+            score:4,
+            collect:'C',
+            tag:'contraintes',
+            feedback:{type:'good',title:"// COLONNES B + C COUVERTES",text:"Excellente double question : vous quantifiez le besoin (« coûte les yeux de la tête » devient un chiffre) et vous identifiez les contraintes/freins. Triple bingo."}
+          },
+          {
+            label:"« Justement, on a la solution parfaite ! Une PAC air-eau qui va diviser votre facture par 3, vous êtes intéressés ? »",
+            score:-2,
+            tag:'fastpitch',
+            feedback:{type:'bad',title:"// PROPOSITION TROP TÔT",text:"Vous sautez les étapes Contraintes et Attentes. Votre solution paraît miraculeuse — et donc suspecte."}
+          },
+          {
+            label:"« Et si demain vous changiez votre installation, qu'est-ce qui vous rendrait totalement satisfaits ? »",
+            score:3,
+            collect:'A',
+            tag:'attentes',
+            feedback:{type:'good',title:"// COLONNE A — ATTENTES",text:"Vous projetez le couple dans la solution idéale. Très bonne question, vous allez révéler leurs vrais critères de décision."}
+          }
+        ]
+      },
+      {
+        question:"Vous avez une bonne lecture de leur situation. Comment proposez-vous le RDV ?",
+        skipIf:(s)=>s.tag==='fastpitch',
+        getQuote:(s)=>"Bon, ça nous intéresse vraiment, mais on veut bien comprendre avant de s'engager.",
+        choices:[
+          {
+            label:"« Parfait. Je vous propose qu'on planifie une étude technique chez vous : un de nos techniciens vient mesurer, vérifier l'isolation, et vous repartez avec un dimensionnement précis et un chiffrage net. C'est gratuit et sans engagement. Quand est-ce que vous êtes disponibles tous les deux ensemble ? »",
+            score:5,
+            rdv:true,
+            tag:'completeclose',
+            feedback:{type:'good',title:"// RDV OBTENU — COUPLE",text:"Vous avez insisté sur la présence des deux conjoints (point clé pour un couple), expliqué la valeur ajoutée concrète du RDV, et rassuré sur l'absence d'engagement. Excellent."}
+          },
+          {
+            label:"« Je vous laisse une plaquette, prenez le temps de réfléchir et rappelez-moi quand vous voulez. »",
+            score:0,
+            rdv:false,
+            tag:'plaquette',
+            feedback:{type:'bad',title:"// VOUS PERDEZ LE LEAD",text:"Le Curieux a besoin qu'on tienne le fil pour lui. Une plaquette ne suffira pas, il va comparer avec d'autres et vous perdrez l'opportunité."}
+          },
+          {
+            label:"« Pour aller plus loin, c'est 3 500€ HT pour le projet type chez vous, qu'est-ce que vous en pensez ? »",
+            score:-2,
+            rdv:false,
+            tag:'priceclose',
+            feedback:{type:'bad',title:"// CHIFFRAGE PRÉMATURÉ",text:"Annoncer un prix sans étude technique, c'est s'exposer à un débat sans données. Le Curieux va négocier, comparer, et vous serez piégé."}
+          }
+        ]
+      }
+    ]
+  },
+
+  // PROSPECT 4 — Mme NGUYEN, 38 ans, profil FERMÉ
+  {
+    id:'p4',
+    name:'Mme NGUYEN',
+    avatar:'N',
+    context:"Maison récente (2010), propriétaire. Elle ouvre la porte avec un demi-sourire poli mais distant.",
+    profile:'Fermé',
+    initialQuote:"Bonjour... non non, ça ne m'intéresse pas, désolée. Bonne journée.",
+    steps:[
+      {
+        question:"Elle ferme déjà la porte. Que faites-vous ?",
+        choices:[
+          {
+            label:"Je glisse mon pied dans la porte : « Attendez Madame, juste 2 minutes ! »",
+            score:-5,
+            mood:'bloque',
+            tag:'aggressive',
+            feedback:{type:'bad',title:"// AGRESSION CARACTÉRISÉE",text:"Vous venez de transformer un Fermé poli en Fermé hostile. C'est terminé pour cette porte, et probablement pour la rue (elle va prévenir les voisins)."}
+          },
+          {
+            label:"« Pas de souci Madame, je comprends. Je vous laisse une simple information sur les aides actuelles, au cas où. Bonne journée à vous. »",
+            score:3,
+            mood:'neutre',
+            tag:'respect',
+            feedback:{type:'good',title:"// RESPECT ABSOLU",text:"Vous avez respecté son refus, semé une graine sans pression, et préservé votre image. Avec un Fermé, c'est la SEULE bonne attitude."}
+          },
+          {
+            label:"« Mais Madame, vous savez que vous laissez passer une aide de 5 000€ ? »",
+            score:-3,
+            mood:'bloque',
+            tag:'guilt',
+            feedback:{type:'bad',title:"// CULPABILISATION",text:"Tenter de la culpabiliser sur une aide perdue est manipulateur. Elle va se sentir agressée et la porte se ferme définitivement."}
+          }
+        ]
+      },
+      {
+        question:"Au moment où vous tournez les talons, elle vous rappelle : « Au fait, c'est quoi ces aides exactement ? » Vous :",
+        skipIf:(s)=>s.tag!=='respect',
+        getQuote:(s)=>"Pardon, c'est juste par curiosité. C'est important de savoir.",
+        choices:[
+          {
+            label:"« C'est très simple : pour les propriétaires occupants comme vous, certaines aides peuvent couvrir 30 à 50% du coût d'un nouveau système. Pour savoir si vous êtes éligible, ça dépend de quelques critères : revenu, type d'habitation... Vous voulez que je vous explique ? »",
+            score:4,
+            mood:'tiede',
+            tag:'reopen',
+            feedback:{type:'good',title:"// PORTE ROUVERTE",text:"Vous avez su répondre brièvement, factuellement, et redonner la main au prospect. Vous transformez un refus initial en opportunité, sans forcer."}
+          },
+          {
+            label:"« Bah justement, c'est ce que je voulais vous expliquer ! Je peux entrer pour vous montrer le détail ? »",
+            score:-2,
+            mood:'bloque',
+            tag:'opportunist',
+            feedback:{type:'bad',title:"// OPPORTUNISME GROSSIER",text:"Elle vous redonne une chance et vous la grillez immédiatement en redevenant insistant. Elle se referme."}
+          }
+        ]
+      },
+      {
+        question:"Elle vous écoute, intéressée. À ce stade :",
+        skipIf:(s)=>s.tag!=='reopen',
+        getQuote:(s)=>"Ah oui, je ne savais pas. Et concrètement, comment ça se passe pour savoir ce qu'on peut avoir ?",
+        choices:[
+          {
+            label:"« On propose une étude technique gratuite chez vous : 30 minutes, sans engagement. Vous repartez avec une vision claire des aides applicables et du système qui correspond. Ça ne vous engage à rien. Quand seriez-vous disponible ? »",
+            score:5,
+            rdv:true,
+            tag:'softrdv',
+            feedback:{type:'good',title:"// RDV OBTENU — RETOURNEMENT",text:"Vous avez transformé un refus initial en RDV qualifié. C'est l'archétype du commercial qui maîtrise A.C.C.R. + posture respectueuse. Bravo."}
+          },
+          {
+            label:"« Je vous donne ma carte, vous m'appelez quand vous voulez. »",
+            score:1,
+            rdv:false,
+            tag:'card',
+            feedback:{type:'info',title:"// VOUS LÂCHEZ TROP TÔT",text:"Elle était dans une dynamique d'ouverture, vous auriez pu fermer le RDV directement. Une carte sera oubliée dans 48h."}
+          }
+        ]
+      }
+    ]
+  },
+
+  // PROSPECT 5 — M. BERNARD, 70 ans, profil INDÉCIS
+  {
+    id:'p5',
+    name:'M. BERNARD',
+    avatar:'B',
+    context:'Pavillon des années 1975, propriétaire retraité. Il vous fait entrer sans hésiter mais semble distrait.',
+    profile:'Indécis',
+    initialQuote:"Entrez, entrez. Asseyez-vous. Vous voulez un café ? Bon alors, c'est pour quoi exactement ?",
+    steps:[
+      {
+        question:"Il est très accueillant mais semble flottant. Premier mouvement :",
+        choices:[
+          {
+            label:"« Je vous remercie pour l'accueil. Je passe pour informer les propriétaires sur les aides au remplacement de chauffage. Avant tout, dites-moi : vous chauffez avec quoi aujourd'hui ? »",
+            score:3,
+            mood:'tiede',
+            collect:'S',
+            tag:'structure',
+            feedback:{type:'good',title:"// VOUS STRUCTUREZ",text:"Avec un Indécis, c'est VOUS qui devez tenir le cadre. Pas de blabla, vous lancez directement la découverte."}
+          },
+          {
+            label:"« Avec plaisir pour le café ! Bon alors, racontez-moi un peu, comment va la maison ? »",
+            score:0,
+            mood:'tiede',
+            tag:'social',
+            feedback:{type:'info',title:"// VOUS DIVAGUEZ",text:"Vous êtes sympathique mais vous perdez le cadre. M. Bernard a besoin de directivité, pas d'amitié. Le risque : sortir au bout d'1h sans avoir avancé."}
+          },
+          {
+            label:"« Je vais vous présenter notre offre du moment : on a un super deal sur les pompes à chaleur, je peux vous montrer le catalogue ? »",
+            score:-2,
+            tag:'pitch',
+            feedback:{type:'bad',title:"// PROPOSITION TROP TÔT",text:"Avec un Indécis, sortir un catalogue trop tôt va le faire douter encore plus. Trop d'options = paralysie."}
+          }
+        ]
+      },
+      {
+        question:"Vous découvrez qu'il a une vieille chaudière fioul de 1998 et qu'il « envisage depuis longtemps ». Il dit : « Mais c'est compliqué, j'ai entendu des choses contradictoires sur les pompes à chaleur. » Vous :",
+        choices:[
+          {
+            label:"« Je comprends, c'est normal de se poser des questions. Concrètement, qu'est-ce qui vous fait le plus douter ? »",
+            score:3,
+            collect:'C',
+            tag:'creuse',
+            feedback:{type:'good',title:"// VOUS CREUSEZ",text:"Avec un Indécis, ne JAMAIS répondre à une objection floue par des arguments. D'abord faire préciser, sinon vous tirez dans le brouillard."}
+          },
+          {
+            label:"« Ah mais pas de souci, c'est normal d'avoir des doutes. Toutes les PAC modernes sont fiables, vous pouvez nous faire confiance ! »",
+            score:-1,
+            tag:'rassure',
+            feedback:{type:'bad',title:"// RASSURANCE GÉNÉRIQUE",text:"Vous le rassurez sur ce qu'il n'a pas dit. C'est creux et ça ne lève aucun doute spécifique."}
+          },
+          {
+            label:"« Voilà tous nos certificats, nos références, nos retours clients. Tout est carré chez nous. »",
+            score:0,
+            tag:'overload',
+            feedback:{type:'info',title:"// SURCHARGE D'INFOS",text:"Lui montrer 50 documents va le bloquer encore plus. Avec un Indécis, on simplifie, on ne sature pas."}
+          }
+        ]
+      },
+      {
+        question:"Il précise : « En fait, j'ai peur que ça soit bruyant et que je regrette. » Vous :",
+        skipIf:(s)=>s.tag!=='creuse',
+        choices:[
+          {
+            label:"« C'est une vraie question. Justement, c'est exactement ce qu'on vérifie lors de l'étude technique : on dimensionne, on choisit le modèle adapté, et surtout on positionne l'unité extérieure de manière à ce que le bruit soit imperceptible. C'est pour ça qu'on commence toujours par une visite sur site. Ça vous dirait qu'on regarde ça ensemble ? »",
+            score:5,
+            rdv:true,
+            tag:'directive',
+            feedback:{type:'good',title:"// RDV OBTENU — DIRECTIVITÉ",text:"Parfait : vous avez accueilli sa peur, expliqué concrètement comment elle est résolue, puis pris la main pour proposer le RDV. Avec un Indécis, c'est VOUS qui tranchez."}
+          },
+          {
+            label:"« Vous avez raison, certaines installations sont bruyantes. Ça dépend de plein de facteurs. »",
+            score:-1,
+            rdv:false,
+            tag:'doubt',
+            feedback:{type:'bad',title:"// VOUS AMPLIFIEZ LE DOUTE",text:"Confirmer sa peur sans proposer de solution concrète va le faire reculer. Erreur typique du Vendeur Passif."}
+          },
+          {
+            label:"« Vous voulez réfléchir et m'appeler quand vous serez prêt ? »",
+            score:-2,
+            rdv:false,
+            tag:'lazy',
+            feedback:{type:'bad',title:"// VOUS LE LAISSEZ SEUL",text:"Un Indécis seul = un Indécis qui ne décide jamais. Vous lui aviez donné de l'élan, vous le rendez à son inertie."}
+          }
+        ]
+      }
+    ]
+  }
+];
+
+function startGame(){
+  // Réinitialise tout
+  GAME.state='idle';
+  GAME.doorIdx=0;
+  GAME.rdv=0;
+  GAME.contacts=0;
+  GAME.echanges=0;
+  GAME.score=0;
+  GAME.log=[];
+  document.getElementById('game-briefing').style.display='block';
+  document.getElementById('game-arena').style.display='none';
+  document.getElementById('game-dashboard').style.display='none';
+}
+
+function launchGame(){
+  GAME.state='running';
+  document.getElementById('game-briefing').style.display='none';
+  document.getElementById('game-arena').style.display='block';
+  loadProspect(0);
+}
+
+function restartGame(){
+  startGame();
+}
+
+function loadProspect(idx){
+  const p=PROSPECTS[idx];
+  GAME.current=p;
+  GAME.step=0;
+  GAME.mood='neutre';
+  GAME.collected=[];
+  GAME.tag=null;
+  GAME.contacts++; // chaque porte ouverte = un contact
+
+  document.getElementById('prospect-avatar').textContent=p.avatar;
+  document.getElementById('prospect-name').textContent=p.name;
+  document.getElementById('prospect-context').textContent=p.context;
+  document.getElementById('prospect-narration').textContent=`Vous frappez. Profil détecté : ${p.profile}.`;
+  document.getElementById('prospect-quote').style.display='block';
+  document.getElementById('prospect-quote-text').textContent=p.initialQuote;
+  document.getElementById('game-feedback').style.display='none';
+  document.getElementById('game-next-btn').style.display='none';
+
+  updateHud();
+  renderStep();
+}
+
+function renderStep(){
+  const p=GAME.current;
+  let step=p.steps[GAME.step];
+
+  // Skipper les étapes non applicables (ex: si vous avez fui au step 0)
+  while(step && step.skipIf && step.skipIf(GAME)){
+    GAME.step++;
+    step=p.steps[GAME.step];
+  }
+
+  if(!step){
+    // Fin de la visite
+    finishProspect();
+    return;
+  }
+
+  // Afficher la réplique du prospect (si présente)
+  if(step.getQuote){
+    const quote=step.getQuote(GAME);
+    document.getElementById('prospect-quote').style.display='block';
+    document.getElementById('prospect-quote-text').textContent=quote;
+  }
+
+  document.getElementById('game-question').textContent=step.question;
+  const cont=document.getElementById('game-choices');
+  cont.innerHTML='';
+  step.choices.forEach((c,i)=>{
+    const div=document.createElement('div');
+    div.className='option';
+    div.innerHTML=`<input type="radio"><span class="option-label">${c.label}</span>`;
+    div.onclick=()=>chooseGameOption(i);
+    cont.appendChild(div);
+  });
+
+  document.getElementById('game-feedback').style.display='none';
+  document.getElementById('game-next-btn').style.display='none';
+}
+
+function chooseGameOption(i){
+  const p=GAME.current;
+  const step=p.steps[GAME.step];
+  const choice=step.choices[i];
+
+  // Désactiver les autres options visuellement
+  const opts=document.querySelectorAll('#game-choices .option');
+  opts.forEach((o,j)=>{
+    o.style.pointerEvents='none';
+    if(j===i)o.classList.add('selected');
+    else o.style.opacity='0.4';
+  });
+
+  // Appliquer effets
+  GAME.score+=choice.score;
+  if(choice.mood)GAME.mood=choice.mood;
+  if(choice.tag)GAME.tag=choice.tag;
+  if(choice.collect)GAME.collected.push(choice.collect);
+
+  // Indicateur d'humeur
+  const moodMap={
+    'froid':{color:'#3b82f6',bg:'rgba(59,130,246,.1)',border:'#3b82f6',label:'FROID'},
+    'neutre':{color:'var(--t-yellow)',bg:'var(--t-yellow-soft)',border:'var(--t-yellow)',label:'NEUTRE'},
+    'tiede':{color:'#ff9900',bg:'rgba(255,153,0,.1)',border:'#ff9900',label:'TIÈDE'},
+    'chaud':{color:'var(--t-green)',bg:'var(--t-green-soft)',border:'var(--t-green)',label:'CHAUD'},
+    'bloque':{color:'var(--t-red)',bg:'var(--t-red-soft)',border:'var(--t-red)',label:'BLOQUÉ'}
+  };
+  const m=moodMap[GAME.mood]||moodMap.neutre;
+  const mi=document.getElementById('mood-indicator');
+  mi.style.background=m.bg;mi.style.borderColor=m.border;mi.style.color=m.color;
+  mi.textContent=`// HUMEUR : ${m.label}`;
+
+  // Si choice.rdv est défini : c'est l'étape de closing
+  let isClosing=choice.rdv!==undefined;
+  if(isClosing){
+    if(choice.rdv){
+      GAME.rdv++;
+      GAME.echanges++;
+    }else{
+      // Si on a eu un échange réel (au moins 2 étapes), on compte comme échange
+      if(GAME.step>=1)GAME.echanges++;
+    }
+  }
+
+  // Afficher le feedback
+  const fb=choice.feedback;
+  const fbBox=document.getElementById('game-feedback');
+  const fbTitle=document.getElementById('game-feedback-title');
+  const fbText=document.getElementById('game-feedback-text');
+  const colorMap={
+    'good':{c:'var(--t-green)',bg:'var(--t-green-soft)'},
+    'bad':{c:'var(--t-red)',bg:'var(--t-red-soft)'},
+    'info':{c:'var(--t-yellow)',bg:'var(--t-yellow-soft)'}
+  };
+  const cm=colorMap[fb.type]||colorMap.info;
+  fbBox.style.borderLeftColor=cm.c;
+  fbBox.style.background=cm.bg;
+  fbBox.style.color='var(--t-ink)';
+  fbBox.style.display='block';
+  fbTitle.style.color=cm.c;
+  fbTitle.textContent=fb.title;
+  fbText.textContent=fb.text;
+
+  // Stocker dans le log
+  if(!GAME.currentVisit)GAME.currentVisit={prospect:p.name,profile:p.profile,steps:[],rdv:false,score:0};
+  GAME.currentVisit.steps.push({question:step.question,choice:choice.label,feedback:fb,score:choice.score});
+  GAME.currentVisit.score+=choice.score;
+  if(choice.rdv)GAME.currentVisit.rdv=true;
+
+  document.getElementById('game-next-btn').style.display='inline-flex';
+  // Si c'était l'étape closing, on prépare le bouton "Suivant" pour passer au prospect suivant
+  if(isClosing){
+    document.getElementById('game-next-btn').textContent=GAME.doorIdx<PROSPECTS.length-1?'// Porte suivante &rarr;':'// Voir le tableau de bord &rarr;';
+    document.getElementById('game-next-btn').innerHTML=GAME.doorIdx<PROSPECTS.length-1?'// Porte suivante <span style="margin-left:6px">&rarr;</span>':'// Voir le tableau de bord <span style="margin-left:6px">&rarr;</span>';
+    GAME.step=999; // marquer la fin
+  }
+
+  updateHud();
+}
+
+function gameNext(){
+  // Si c'était l'étape de closing
+  if(GAME.step===999 || GAME.step>=GAME.current.steps.length-1){
+    finishProspect();
+    return;
+  }
+  GAME.step++;
+  renderStep();
+}
+
+function finishProspect(){
+  // Enregistrer la visite
+  if(GAME.currentVisit){
+    GAME.log.push(GAME.currentVisit);
+    GAME.currentVisit=null;
+  }
+  // Passer au prospect suivant ou afficher le dashboard
+  if(GAME.doorIdx<PROSPECTS.length-1){
+    GAME.doorIdx++;
+    loadProspect(GAME.doorIdx);
+  }else{
+    showDashboard();
+  }
+}
+
+function updateHud(){
+  document.getElementById('hud-door').textContent=`${GAME.doorIdx+1} / ${PROSPECTS.length}`;
+  document.getElementById('hud-rdv').textContent=GAME.rdv;
+  document.getElementById('hud-contacts').textContent=GAME.contacts;
+  document.getElementById('hud-score').textContent=GAME.score;
+}
+
+function showDashboard(){
+  document.getElementById('game-arena').style.display='none';
+  const dash=document.getElementById('game-dashboard');
+  dash.style.display='block';
+
+  // Mention finale
+  let mention='À RETRAVAILLER';
+  let color='var(--t-red)';
+  if(GAME.rdv>=4){mention='EXCELLENT — TOP COMMERCIAL';color='var(--t-green)'}
+  else if(GAME.rdv===3){mention='SOLIDE — OBJECTIF DÉPASSÉ';color='var(--t-green)'}
+  else if(GAME.rdv===2){mention='OK — OBJECTIF MINIMAL ATTEINT';color='var(--t-yellow)'}
+  else if(GAME.rdv===1){mention='EN PROGRÈS — IL FAUT TRAVAILLER';color='#ff9900'}
+
+  const dm=document.getElementById('dashboard-mention');
+  dm.textContent=mention;
+  dm.style.color=color;
+
+  document.getElementById('dash-doors').textContent=PROSPECTS.length;
+  document.getElementById('dash-contacts').textContent=GAME.contacts;
+  document.getElementById('dash-rdv').textContent=GAME.rdv;
+  document.getElementById('dash-score').textContent=GAME.score;
+
+  // Calcul des ratios
+  const r1=PROSPECTS.length>0?Math.round((GAME.contacts/PROSPECTS.length)*100):0;
+  const r2=GAME.contacts>0?Math.round((GAME.echanges/GAME.contacts)*100):0;
+  const r3=GAME.echanges>0?Math.round((GAME.rdv/GAME.echanges)*100):0;
+
+  document.getElementById('dash-ratios-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div><strong style="color:var(--t-green)">Portes → Contacts :</strong> ${r1}%<div style="font-size:12px;color:var(--t-ink-soft);margin-top:2px">${GAME.contacts} / ${PROSPECTS.length}</div></div>
+      <div><strong style="color:var(--t-yellow)">Contacts → Échanges :</strong> ${r2}%<div style="font-size:12px;color:var(--t-ink-soft);margin-top:2px">${GAME.echanges} / ${GAME.contacts}</div></div>
+      <div><strong style="color:#ff9900">Échanges → RDV :</strong> ${r3}%<div style="font-size:12px;color:var(--t-ink-soft);margin-top:2px">${GAME.rdv} / ${GAME.echanges}</div></div>
+    </div>
+  `;
+
+  // Débrief tactique
+  let debrief='';
+  if(GAME.rdv>=4)debrief="Vous lisez bien les profils, vous adaptez votre posture et vous savez closer. Continuez à pratiquer la séquence A.D.R. + A.C.C.R. dans cet état d'esprit.";
+  else if(GAME.rdv===3)debrief="Vous avez bien tenu vos visites. Le point à travailler : verrouiller chaque RDV avec un créneau précis et engageant, et améliorer le closing sur le profil le plus difficile pour vous.";
+  else if(GAME.rdv===2)debrief="Vous validez l'objectif minimal mais avec des marges de progression. Repassez le bloc 7 (4 profils + A.C.C.R.) et le bloc 10 (posture). Votre principal axe : ne pas pitcher trop tôt, respecter les étapes.";
+  else if(GAME.rdv===1)debrief="Une seule porte transformée. Le diagnostic est clair : pitch trop tôt, lecture des profils insuffisante, closing forcé. Reprendre les blocs 6, 7 et 10 en priorité.";
+  else debrief="Aucun RDV obtenu. Pas de drame : c'est ce que ce module sert à révéler. Reprenez les blocs 6 (A.D.R.), 7 (A.C.C.R.) et 10 (posture). Refaites cette simulation jusqu'à atteindre 2 RDV minimum.";
+
+  document.getElementById('dash-debrief-content').textContent=debrief;
+
+  // Détail des visites
+  const visitsList=document.getElementById('dash-visits-list');
+  visitsList.innerHTML=GAME.log.map((v,i)=>`
+    <div style="margin-bottom:14px;padding:14px 18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid ${v.rdv?'var(--t-green)':'var(--t-red)'};border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:var(--t-ink)">Porte ${i+1} — ${v.prospect} <span style="color:var(--t-ink-soft);font-weight:400">· ${v.profile}</span></strong>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${v.rdv?'var(--t-green)':'var(--t-red)'};font-weight:700">${v.rdv?'RDV ✔':'PAS DE RDV ✘'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--t-ink-soft)">Score visite : ${v.score} pts · ${v.steps.length} décisions tactiques</div>
+    </div>
+  `).join('');
+
+  // Sauvegarder dans STATE pour le bilan formateur
+  STATE.gameResults={
+    rdv:GAME.rdv,
+    contacts:GAME.contacts,
+    echanges:GAME.echanges,
+    score:GAME.score,
+    mention:mention,
+    visits:GAME.log,
+    ratios:{contacts_pct:r1,echanges_pct:r2,rdv_pct:r3}
+  };
+  GAME.state='finished';
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
   setStage(0);
+  blockTextareaPaste();
 });
 </script>
 
