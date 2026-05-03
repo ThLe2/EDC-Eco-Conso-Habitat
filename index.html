@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Étude de Cas — Eco Conso Habitat | TMK Performances</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Manrope:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   BASE & RESET
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Manrope',sans-serif;
+  background:#f4f5f7;
+  color:#0e1726;
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,textarea,select{font-family:inherit}
+
+/* =========================================================
+   VARIABLES — DEUX CHARTES
+   ========================================================= */
+:root{
+  /* Charte Corporate (Blocs 0-5 : Organisation & Gestion) */
+  --c-bg:#f4f5f7;
+  --c-surface:#ffffff;
+  --c-ink:#0e1726;
+  --c-ink-soft:#475569;
+  --c-line:#e2e8f0;
+  --c-primary:#1e40af;
+  --c-primary-soft:#dbeafe;
+  --c-accent:#ea580c;
+  --c-accent-soft:#ffedd5;
+  --c-success:#15803d;
+  --c-success-soft:#dcfce7;
+  --c-danger:#b91c1c;
+  --c-danger-soft:#fee2e2;
+  --c-warn:#a16207;
+  --c-warn-soft:#fef3c7;
+
+  /* Charte Tactique (Blocs 6-9 : Développer son Secteur) */
+  --t-bg:#0a1018;
+  --t-surface:#0f1825;
+  --t-surface-2:#152033;
+  --t-ink:#e6f1ff;
+  --t-ink-soft:#94a3b8;
+  --t-line:rgba(0,255,128,.15);
+  --t-line-strong:rgba(0,255,128,.4);
+  --t-green:#00ff88;
+  --t-green-soft:rgba(0,255,136,.12);
+  --t-yellow:#ffd400;
+  --t-yellow-soft:rgba(255,212,0,.12);
+  --t-red:#ff3b3b;
+  --t-red-soft:rgba(255,59,59,.12);
+  --t-grid:rgba(0,255,136,.04);
+
+  /* Communs */
+  --radius:14px;
+  --radius-sm:8px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+  --shadow:0 10px 30px -10px rgba(15,23,42,.12);
+  --shadow-lg:0 25px 50px -12px rgba(15,23,42,.18);
+  --t-shadow:0 0 0 1px rgba(0,255,136,.1),0 0 40px rgba(0,255,136,.05);
+}
+
+/* =========================================================
+   CADRE GLOBAL — TOPBAR + PROGRESSION
+   ========================================================= */
+.app{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--c-line);
+  padding:14px 32px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:24px;
+  align-items:center;
+}
+body.theme-tactical .topbar{
+  background:rgba(10,16,24,.92);
+  border-bottom:1px solid var(--t-line-strong);
+  color:var(--t-ink);
+}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  letter-spacing:.04em;
+  font-size:14px;
+  text-transform:uppercase;
+}
+.brand-mark{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--c-primary),var(--c-accent));
+  border-radius:8px;
+  display:grid;place-items:center;
+  color:#fff;font-weight:900;
+  font-size:14px;
+}
+body.theme-tactical .brand-mark{
+  background:var(--t-green);
+  color:#0a1018;
+  box-shadow:0 0 20px rgba(0,255,136,.5);
+}
+.brand small{
+  display:block;
+  font-weight:500;
+  font-size:10px;
+  color:var(--c-ink-soft);
+  letter-spacing:.12em;
+}
+body.theme-tactical .brand small{color:var(--t-green)}
+
+.progress-wrap{
+  display:flex;align-items:center;gap:14px;
+}
+.progress-track{
+  flex:1;
+  height:6px;
+  background:var(--c-line);
+  border-radius:99px;
+  overflow:hidden;
+  position:relative;
+}
+body.theme-tactical .progress-track{background:var(--t-surface-2)}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--c-primary),var(--c-accent));
+  border-radius:99px;
+  width:0%;
+  transition:width .6s cubic-bezier(.22,1,.36,1);
+}
+body.theme-tactical .progress-fill{
+  background:linear-gradient(90deg,var(--t-green),var(--t-yellow));
+  box-shadow:0 0 10px var(--t-green);
+}
+.progress-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--c-ink-soft);
+  white-space:nowrap;
+}
+body.theme-tactical .progress-label{color:var(--t-green)}
+
+.score-pill{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px;
+  background:var(--c-primary-soft);
+  color:var(--c-primary);
+  border-radius:99px;
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:13px;
+}
+body.theme-tactical .score-pill{
+  background:var(--t-green-soft);
+  color:var(--t-green);
+  border:1px solid var(--t-line-strong);
+}
+.score-pill .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:currentColor;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* =========================================================
+   STAGES — NAVIGATION ENTRE BLOCS
+   ========================================================= */
+.stage{
+  display:none;
+  flex:1;
+  padding:48px 32px 96px;
+  max-width:1100px;
+  width:100%;
+  margin:0 auto;
+  animation:stageIn .5s cubic-bezier(.22,1,.36,1);
+}
+.stage.active{display:block}
+@keyframes stageIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* =========================================================
+   THEME SWITCH (Corporate ↔ Tactical)
+   ========================================================= */
+body.theme-tactical{
+  background:var(--t-bg);
+  color:var(--t-ink);
+  background-image:
+    linear-gradient(var(--t-grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--t-grid) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* =========================================================
+   COMPOSANTS COMMUNS
+   ========================================================= */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--c-accent);
+  margin-bottom:16px;
+}
+body.theme-tactical .eyebrow{color:var(--t-green)}
+.eyebrow::before{
+  content:"";
+  width:24px;height:1px;
+  background:currentColor;
+}
+
+h1.stage-title{
+  font-family:'Fraunces',serif;
+  font-size:clamp(36px,5vw,56px);
+  line-height:1.05;
+  font-weight:900;
+  letter-spacing:-.02em;
+  color:var(--c-ink);
+  margin-bottom:16px;
+}
+body.theme-tactical h1.stage-title{
+  font-family:'Rajdhani',sans-serif;
+  color:var(--t-ink);
+  text-transform:uppercase;
+  letter-spacing:.01em;
+}
+body.theme-tactical h1.stage-title .accent{
+  color:var(--t-green);
+  text-shadow:0 0 30px rgba(0,255,136,.4);
+}
+h1.stage-title .accent{color:var(--c-accent)}
+
+.lede{
+  font-size:18px;
+  color:var(--c-ink-soft);
+  max-width:720px;
+  margin-bottom:40px;
+}
+body.theme-tactical .lede{color:var(--t-ink-soft)}
+
+h2.section-title{
+  font-family:'Fraunces',serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  margin:48px 0 16px;
+  color:var(--c-ink);
+}
+body.theme-tactical h2.section-title{
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:var(--t-ink);
+}
+
+h3{
+  font-family:'Manrope',sans-serif;
+  font-weight:700;
+  font-size:18px;
+  margin-bottom:12px;
+}
+body.theme-tactical h3{
+  font-family:'Rajdhani',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--t-green);
+}
+
+p{margin-bottom:14px}
+strong{color:inherit;font-weight:700}
+
+/* CARDS */
+.card{
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius);
+  padding:28px;
+  margin-bottom:24px;
+  box-shadow:var(--shadow-sm);
+}
+body.theme-tactical .card{
+  background:var(--t-surface);
+  border:1px solid var(--t-line);
+  box-shadow:var(--t-shadow);
+  position:relative;
+}
+body.theme-tactical .card::before{
+  content:"";
+  position:absolute;
+  top:-1px;left:24px;right:24px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--t-green),transparent);
+  opacity:.6;
+}
+
+.card-cours{
+  background:var(--c-primary-soft);
+  border-color:transparent;
+  position:relative;
+  padding-left:60px;
+}
+.card-cours::before{
+  content:"i";
+  position:absolute;left:20px;top:24px;
+  width:28px;height:28px;
+  background:var(--c-primary);
+  color:#fff;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-weight:700;
+  font-size:16px;
+}
+body.theme-tactical .card-cours{
+  background:var(--t-green-soft);
+  border:1px solid var(--t-line-strong);
+}
+body.theme-tactical .card-cours::before{
+  background:var(--t-green);
+  color:#0a1018;
+}
+
+.card-warning{
+  background:var(--c-warn-soft);
+  border-color:#fde68a;
+}
+.card-success{
+  background:var(--c-success-soft);
+  border-color:#bbf7d0;
+}
+.card-danger{
+  background:var(--c-danger-soft);
+  border-color:#fecaca;
+}
+
+/* GRID UTILITIES */
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+/* =========================================================
+   QUESTIONS / EXERCICES
+   ========================================================= */
+.question{
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius);
+  padding:28px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .3s,box-shadow .3s;
+}
+body.theme-tactical .question{
+  background:var(--t-surface);
+  border:1px solid var(--t-line);
+  box-shadow:var(--t-shadow);
+}
+.question.answered{
+  border-color:var(--c-primary);
+  border-left:4px solid var(--c-primary);
+}
+body.theme-tactical .question.answered{
+  border:1px solid var(--t-line-strong);
+  border-left:4px solid var(--t-green);
+}
+
+.q-num{
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.1em;
+  color:var(--c-accent);
+  background:var(--c-accent-soft);
+  padding:4px 10px;
+  border-radius:99px;
+  margin-bottom:12px;
+}
+body.theme-tactical .q-num{
+  color:var(--t-green);
+  background:var(--t-green-soft);
+  border:1px solid var(--t-line-strong);
+}
+
+.q-text{
+  font-size:18px;
+  font-weight:600;
+  color:var(--c-ink);
+  margin-bottom:20px;
+  line-height:1.4;
+}
+body.theme-tactical .q-text{color:var(--t-ink)}
+
+.q-context{
+  background:var(--c-bg);
+  border-left:3px solid var(--c-ink-soft);
+  padding:14px 18px;
+  margin-bottom:20px;
+  font-size:15px;
+  color:var(--c-ink-soft);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+}
+body.theme-tactical .q-context{
+  background:var(--t-surface-2);
+  border-left:3px solid var(--t-yellow);
+  color:var(--t-ink-soft);
+}
+
+/* OPTIONS QCM */
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:16px 18px;
+  background:var(--c-bg);
+  border:2px solid var(--c-line);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:all .2s;
+  user-select:none;
+}
+body.theme-tactical .option{
+  background:var(--t-surface-2);
+  border:2px solid var(--t-line);
+  color:var(--t-ink);
+}
+.option:hover{
+  border-color:var(--c-primary);
+  background:var(--c-primary-soft);
+}
+body.theme-tactical .option:hover{
+  border-color:var(--t-green);
+  background:var(--t-green-soft);
+}
+.option.selected{
+  border-color:var(--c-primary);
+  background:var(--c-primary-soft);
+}
+body.theme-tactical .option.selected{
+  border-color:var(--t-green);
+  background:var(--t-green-soft);
+  box-shadow:0 0 0 1px var(--t-green);
+}
+.option input{
+  width:18px;height:18px;
+  margin-top:3px;
+  accent-color:var(--c-primary);
+  flex-shrink:0;
+}
+body.theme-tactical .option input{accent-color:var(--t-green)}
+.option-label{flex:1;font-size:15px;line-height:1.45}
+
+/* CORRECTION (état post-validation) */
+.option.correct{
+  border-color:var(--c-success);
+  background:var(--c-success-soft);
+}
+.option.incorrect{
+  border-color:var(--c-danger);
+  background:var(--c-danger-soft);
+}
+body.theme-tactical .option.correct{
+  border-color:var(--t-green);
+  background:rgba(0,255,136,.18);
+  box-shadow:0 0 0 1px var(--t-green);
+}
+body.theme-tactical .option.incorrect{
+  border-color:var(--t-red);
+  background:var(--t-red-soft);
+}
+.option-icon{
+  display:none;
+  margin-left:auto;
+  font-weight:900;
+  font-family:'JetBrains Mono',monospace;
+}
+.option.correct .option-icon{display:inline;color:var(--c-success)}
+.option.incorrect .option-icon{display:inline;color:var(--c-danger)}
+body.theme-tactical .option.correct .option-icon{color:var(--t-green)}
+body.theme-tactical .option.incorrect .option-icon{color:var(--t-red)}
+
+/* TEXTAREA */
+.textarea-wrap{
+  position:relative;
+}
+textarea.answer{
+  width:100%;
+  min-height:120px;
+  padding:16px 18px;
+  border:2px solid var(--c-line);
+  border-radius:var(--radius-sm);
+  background:var(--c-bg);
+  font-size:15px;
+  line-height:1.55;
+  color:var(--c-ink);
+  resize:vertical;
+  font-family:inherit;
+  transition:border-color .2s;
+}
+body.theme-tactical textarea.answer{
+  background:var(--t-surface-2);
+  border:2px solid var(--t-line);
+  color:var(--t-ink);
+}
+textarea.answer:focus{
+  outline:none;
+  border-color:var(--c-primary);
+}
+body.theme-tactical textarea.answer:focus{
+  border-color:var(--t-green);
+  box-shadow:0 0 0 3px var(--t-green-soft);
+}
+
+/* CHECKBOXES (multi-select) */
+.checkboxes{display:flex;flex-direction:column;gap:8px}
+
+/* CORRECTION FEEDBACK */
+.feedback{
+  display:none;
+  margin-top:18px;
+  padding:18px 20px;
+  border-radius:var(--radius-sm);
+  font-size:15px;
+  line-height:1.55;
+  border-left:4px solid;
+}
+.feedback.show{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.feedback-good{
+  background:var(--c-success-soft);
+  border-left-color:var(--c-success);
+  color:#14532d;
+}
+.feedback-bad{
+  background:var(--c-danger-soft);
+  border-left-color:var(--c-danger);
+  color:#7f1d1d;
+}
+.feedback-info{
+  background:var(--c-primary-soft);
+  border-left-color:var(--c-primary);
+  color:#1e3a8a;
+}
+body.theme-tactical .feedback-good{
+  background:rgba(0,255,136,.12);
+  border-left-color:var(--t-green);
+  color:#a7f3d0;
+}
+body.theme-tactical .feedback-bad{
+  background:var(--t-red-soft);
+  border-left-color:var(--t-red);
+  color:#fca5a5;
+}
+body.theme-tactical .feedback-info{
+  background:var(--t-yellow-soft);
+  border-left-color:var(--t-yellow);
+  color:#fde68a;
+}
+.feedback strong{display:block;margin-bottom:6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+
+/* =========================================================
+   BOUTONS DE NAVIGATION
+   ========================================================= */
+.action-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  margin-top:48px;
+  padding-top:32px;
+  border-top:1px solid var(--c-line);
+  flex-wrap:wrap;
+}
+body.theme-tactical .action-bar{border-top:1px solid var(--t-line)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 28px;
+  background:var(--c-ink);
+  color:#fff;
+  border-radius:99px;
+  font-weight:600;
+  font-size:15px;
+  letter-spacing:.01em;
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-primary{
+  background:var(--c-primary);
+}
+.btn-accent{
+  background:var(--c-accent);
+}
+.btn-success{
+  background:var(--c-success);
+}
+.btn-ghost{
+  background:transparent;
+  color:var(--c-ink);
+  border:1.5px solid var(--c-line);
+}
+.btn-ghost:hover{background:var(--c-bg)}
+.btn:disabled{
+  opacity:.4;cursor:not-allowed;
+  transform:none!important;box-shadow:none!important;
+}
+body.theme-tactical .btn{
+  background:var(--t-green);
+  color:#0a1018;
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  box-shadow:0 0 0 1px var(--t-line-strong),0 0 20px rgba(0,255,136,.2);
+}
+body.theme-tactical .btn:hover{
+  box-shadow:0 0 0 1px var(--t-green),0 0 30px rgba(0,255,136,.4);
+}
+body.theme-tactical .btn-ghost{
+  background:transparent;
+  color:var(--t-ink);
+  border:1px solid var(--t-line-strong);
+  box-shadow:none;
+}
+body.theme-tactical .btn-ghost:hover{
+  background:var(--t-green-soft);
+  color:var(--t-green);
+}
+
+/* =========================================================
+   DEBRIEF (CORRECTION GROUPÉE EN FIN DE BLOC)
+   ========================================================= */
+.debrief{
+  background:linear-gradient(135deg,#0e1726,#1e293b);
+  color:#fff;
+  border-radius:var(--radius);
+  padding:36px;
+  margin-top:32px;
+  position:relative;
+  overflow:hidden;
+}
+body.theme-tactical .debrief{
+  background:linear-gradient(135deg,#0a1018,#0f1825);
+  border:1px solid var(--t-line-strong);
+  box-shadow:0 0 60px rgba(0,255,136,.1);
+}
+.debrief::before{
+  content:"";
+  position:absolute;
+  top:-50%;right:-20%;
+  width:400px;height:400px;
+  background:radial-gradient(circle,var(--c-accent) 0%,transparent 60%);
+  opacity:.15;
+  pointer-events:none;
+}
+body.theme-tactical .debrief::before{
+  background:radial-gradient(circle,var(--t-green) 0%,transparent 60%);
+}
+.debrief-header{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:24px;
+  position:relative;
+}
+.debrief-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  padding:6px 12px;
+  background:rgba(255,255,255,.1);
+  border-radius:99px;
+}
+body.theme-tactical .debrief-badge{
+  background:var(--t-green-soft);
+  color:var(--t-green);
+}
+.debrief h2{
+  font-family:'Fraunces',serif;
+  font-size:32px;
+  font-weight:700;
+  margin:0;
+  color:#fff;
+}
+body.theme-tactical .debrief h2{
+  font-family:'Rajdhani',sans-serif;
+  text-transform:uppercase;
+  color:var(--t-ink);
+}
+.debrief-score{
+  font-family:'JetBrains Mono',monospace;
+  font-size:48px;font-weight:700;
+  margin-bottom:8px;
+  background:linear-gradient(135deg,#fbbf24,#f97316);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+body.theme-tactical .debrief-score{
+  background:linear-gradient(135deg,var(--t-green),var(--t-yellow));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.debrief-item{
+  background:rgba(255,255,255,.05);
+  border-left:4px solid;
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:20px 24px;
+  margin-bottom:14px;
+}
+.debrief-item.good{border-left-color:#10b981}
+.debrief-item.bad{border-left-color:#ef4444}
+.debrief-item.neutral{border-left-color:#3b82f6}
+.debrief-item-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  opacity:.7;
+  margin-bottom:6px;
+}
+.debrief-item-q{
+  font-weight:700;
+  margin-bottom:10px;
+  font-size:15px;
+}
+.debrief-item-fb{
+  font-size:14px;
+  line-height:1.6;
+  opacity:.9;
+}
+.debrief-item-fb p{margin-bottom:8px}
+.debrief-item-fb p:last-child{margin-bottom:0}
+.debrief-item-fb em{
+  display:block;
+  font-style:normal;
+  background:rgba(255,255,255,.08);
+  padding:8px 12px;
+  border-radius:6px;
+  margin-top:8px;
+  font-size:13px;
+  font-family:'JetBrains Mono',monospace;
+  opacity:.85;
+}
+
+/* =========================================================
+   VISUELS DIDACTIQUES INTÉGRÉS
+   ========================================================= */
+.viz-radar{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:0;
+  border:2px solid var(--c-ink);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin:24px 0;
+  background:var(--c-surface);
+}
+body.theme-tactical .viz-radar{
+  border:1px solid var(--t-line-strong);
+  background:var(--t-surface);
+  box-shadow:var(--t-shadow);
+}
+.viz-radar-cell{
+  padding:24px;
+  border:1px solid var(--c-line);
+  text-align:center;
+}
+body.theme-tactical .viz-radar-cell{border:1px solid var(--t-line)}
+.viz-radar-letter{
+  font-family:'Fraunces',serif;
+  font-size:48px;
+  font-weight:900;
+  color:var(--c-primary);
+  line-height:1;
+  margin-bottom:8px;
+}
+body.theme-tactical .viz-radar-letter{
+  color:var(--t-green);
+  font-family:'Rajdhani',sans-serif;
+  text-shadow:0 0 20px rgba(0,255,136,.4);
+}
+.viz-radar-name{
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+  color:var(--c-ink);
+}
+body.theme-tactical .viz-radar-name{color:var(--t-ink)}
+.viz-radar-desc{font-size:13px;color:var(--c-ink-soft);line-height:1.5}
+body.theme-tactical .viz-radar-desc{color:var(--t-ink-soft)}
+
+/* THERMOGRAPHIE */
+.thermo{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin:24px 0;
+  border:1px solid var(--c-line);
+}
+body.theme-tactical .thermo{border:1px solid var(--t-line)}
+.thermo-cell{
+  padding:24px;
+  text-align:center;
+  color:#fff;
+}
+.thermo-cold{background:linear-gradient(135deg,#0ea5e9,#1e40af)}
+.thermo-warm{background:linear-gradient(135deg,#facc15,#ea580c)}
+.thermo-hot{background:linear-gradient(135deg,#dc2626,#7f1d1d)}
+.thermo-temp{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.1em;
+  margin-bottom:8px;
+  opacity:.9;
+}
+.thermo-name{
+  font-family:'Rajdhani',sans-serif;
+  font-size:24px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  margin-bottom:8px;
+}
+.thermo-desc{font-size:13px;line-height:1.5;opacity:.95}
+
+/* MATRICE 2x2 */
+.matrix{
+  display:grid;
+  grid-template-columns:auto 1fr 1fr;
+  grid-template-rows:auto 1fr 1fr;
+  gap:6px;
+  margin:24px 0;
+}
+.matrix-corner{}
+.matrix-axis-x,.matrix-axis-y{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--c-ink-soft);
+  display:grid;place-items:center;
+  padding:8px;
+}
+.matrix-cell{
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius-sm);
+  padding:18px;
+  min-height:120px;
+}
+body.theme-tactical .matrix-cell{
+  background:var(--t-surface-2);
+  border:1px solid var(--t-line);
+}
+.matrix-cell h4{
+  font-family:'Rajdhani',sans-serif;
+  font-size:16px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  margin-bottom:6px;
+  color:var(--c-primary);
+}
+body.theme-tactical .matrix-cell h4{color:var(--t-green)}
+.matrix-cell p{font-size:13px;line-height:1.45;color:var(--c-ink-soft);margin:0}
+body.theme-tactical .matrix-cell p{color:var(--t-ink-soft)}
+
+/* TABLEAU */
+table.data{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  margin:20px 0;
+  background:var(--c-surface);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+body.theme-tactical table.data{
+  background:var(--t-surface);
+  box-shadow:var(--t-shadow);
+}
+table.data th{
+  background:var(--c-ink);
+  color:#fff;
+  text-align:left;
+  padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+body.theme-tactical table.data th{
+  background:var(--t-surface-2);
+  color:var(--t-green);
+  border-bottom:1px solid var(--t-line-strong);
+}
+table.data td{
+  padding:14px 18px;
+  border-top:1px solid var(--c-line);
+  font-size:14px;
+  vertical-align:top;
+}
+body.theme-tactical table.data td{
+  border-top:1px solid var(--t-line);
+  color:var(--t-ink);
+}
+
+/* TIMELINE / ÉTAPES */
+.steps{
+  display:flex;
+  gap:16px;
+  align-items:stretch;
+  margin:24px 0;
+  flex-wrap:wrap;
+}
+.step{
+  flex:1;
+  min-width:160px;
+  padding:18px;
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius-sm);
+  position:relative;
+}
+body.theme-tactical .step{
+  background:var(--t-surface);
+  border:1px solid var(--t-line);
+}
+.step-num{
+  display:inline-grid;place-items:center;
+  width:28px;height:28px;
+  background:var(--c-primary);
+  color:#fff;
+  border-radius:50%;
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;font-weight:700;
+  margin-bottom:10px;
+}
+body.theme-tactical .step-num{
+  background:var(--t-green);
+  color:#0a1018;
+}
+.step h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.step p{font-size:13px;color:var(--c-ink-soft);margin:0}
+body.theme-tactical .step p{color:var(--t-ink-soft)}
+
+/* =========================================================
+   COVER (Étape 0 — Briefing)
+   ========================================================= */
+.cover{
+  text-align:center;
+  padding:80px 32px;
+  max-width:900px;
+  margin:0 auto;
+}
+.cover-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--c-accent);
+  margin-bottom:32px;
+}
+.cover h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(48px,7vw,84px);
+  line-height:1;
+  font-weight:900;
+  letter-spacing:-.03em;
+  margin-bottom:24px;
+  color:var(--c-ink);
+}
+.cover h1 .accent{
+  color:var(--c-accent);
+  font-style:italic;
+}
+.cover-sub{
+  font-size:20px;
+  color:var(--c-ink-soft);
+  max-width:640px;
+  margin:0 auto 48px;
+  line-height:1.5;
+}
+.briefing-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  margin:48px 0;
+  text-align:left;
+}
+.briefing-cell{
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius-sm);
+  padding:20px;
+}
+.briefing-cell-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--c-ink-soft);
+  margin-bottom:6px;
+}
+.briefing-cell-value{
+  font-family:'Fraunces',serif;
+  font-size:24px;
+  font-weight:700;
+  color:var(--c-ink);
+  line-height:1.1;
+}
+
+/* =========================================================
+   PLAN DE MATCH (Final)
+   ========================================================= */
+.match-plan{
+  background:var(--c-surface);
+  border:2px solid var(--c-ink);
+  border-radius:var(--radius);
+  padding:40px;
+  margin:32px 0;
+  position:relative;
+}
+body.theme-tactical .match-plan{
+  background:var(--t-surface);
+  border:1px solid var(--t-line-strong);
+  box-shadow:var(--t-shadow);
+}
+.match-plan-grid{
+  display:grid;
+  gap:20px;
+  margin-top:24px;
+}
+.match-row{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:16px;
+  align-items:start;
+}
+.match-row-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--c-ink-soft);
+  padding:12px 0;
+  min-width:180px;
+}
+body.theme-tactical .match-row-label{color:var(--t-green)}
+.match-row input[type="text"]{
+  width:100%;
+  padding:12px 14px;
+  border:none;
+  border-bottom:2px solid var(--c-line);
+  font-size:16px;
+  background:transparent;
+  color:var(--c-ink);
+}
+body.theme-tactical .match-row input[type="text"]{
+  color:var(--t-ink);
+  border-bottom:2px solid var(--t-line-strong);
+}
+.match-row input[type="text"]:focus{
+  outline:none;
+  border-bottom-color:var(--c-accent);
+}
+body.theme-tactical .match-row input[type="text"]:focus{
+  border-bottom-color:var(--t-green);
+}
+
+/* =========================================================
+   BADGES DE BLOCS
+   ========================================================= */
+.block-badges{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+.badge-block{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;
+  background:var(--c-bg);
+  border:1px solid var(--c-line);
+  border-radius:99px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--c-ink-soft);
+  opacity:.5;
+  transition:all .3s;
+}
+body.theme-tactical .badge-block{
+  background:var(--t-surface);
+  border:1px solid var(--t-line);
+  color:var(--t-ink-soft);
+}
+.badge-block.done{
+  opacity:1;
+  background:var(--c-success-soft);
+  border-color:var(--c-success);
+  color:var(--c-success);
+}
+body.theme-tactical .badge-block.done{
+  background:var(--t-green-soft);
+  border-color:var(--t-green);
+  color:var(--t-green);
+}
+.badge-block.current{
+  opacity:1;
+  background:var(--c-primary-soft);
+  border-color:var(--c-primary);
+  color:var(--c-primary);
+}
+body.theme-tactical .badge-block.current{
+  background:var(--t-yellow-soft);
+  border-color:var(--t-yellow);
+  color:var(--t-yellow);
+}
+
+/* =========================================================
+   PRINT
+   ========================================================= */
+@media print{
+  .topbar,.action-bar,.btn,.score-pill,.progress-wrap{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .stage{display:block!important;page-break-after:always}
+  .card{break-inside:avoid;border:1px solid #ddd!important;box-shadow:none!important}
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width:720px){
+  .topbar{padding:12px 16px;grid-template-columns:auto 1fr;gap:12px}
+  .topbar .brand{font-size:12px}
+  .topbar .score-pill{display:none}
+  .stage{padding:32px 16px 64px}
+  .cover{padding:48px 16px}
+  .matrix{grid-template-columns:1fr;gap:8px}
+  .matrix-axis-x,.matrix-axis-y,.matrix-corner{display:none}
+  .action-bar{flex-direction:column-reverse;align-items:stretch}
+  .action-bar .btn{justify-content:center}
+}
+
+/* Animation success */
+@keyframes celebrate{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+.celebrate{animation:celebrate .6s ease}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOPBAR ============================================================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EC</div>
+      <div>
+        ECO CONSO HABITAT
+        <small>TMK PERFORMANCES — ÉTUDE DE CAS</small>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 9</div>
+    </div>
+    <div class="score-pill"><span class="dot"></span><span id="scoreVal">0</span> PTS</div>
+  </header>
+
+  <!-- STAGES ============================================================= -->
+  <main id="stages">
+
+    <!-- ============================================================
+         STAGE 0 — BRIEFING / COVER
+         ============================================================ -->
+    <section id="stage-0" class="stage">
+      <div class="cover">
+        <div class="cover-eyebrow">// CLASSIFIED — TMK PERFORMANCES</div>
+        <h1>Étude de cas <span class="accent">terrain</span><br>Eco Conso Habitat</h1>
+        <p class="cover-sub">
+          Pendant que votre formateur est absent, vous allez consolider seul, en autonomie, les acquis des
+          deux modules de formation : <strong>Organisation et Gestion de Secteur</strong> et
+          <strong>Développer son Secteur</strong>. Au terme de cette session de 4 heures, vous repartirez
+          avec votre <strong>Plan de Match Terrain</strong> personnel.
+        </p>
+
+        <div class="briefing-grid">
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Mission</div>
+            <div class="briefing-cell-value">Déclencheur de RDV qualifié</div>
+          </div>
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Durée</div>
+            <div class="briefing-cell-value">4 heures</div>
+          </div>
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Format</div>
+            <div class="briefing-cell-value">9 blocs progressifs</div>
+          </div>
+          <div class="briefing-cell">
+            <div class="briefing-cell-label">// Livrable final</div>
+            <div class="briefing-cell-value">Plan de Match imprimable</div>
+          </div>
+        </div>
+
+        <div class="card card-cours" style="text-align:left;margin-top:32px">
+          <h3 style="margin-bottom:12px">Comment fonctionne cette étude de cas ?</h3>
+          <p style="margin-bottom:8px">
+            Vous progressez <strong>bloc par bloc</strong>, chacun comportant un rappel de cours condensé,
+            puis 2 à 5 exercices appliqués. Une fois toutes les questions du bloc renseignées, vous cliquez
+            sur <em>Valider le bloc</em> : une <strong>correction circonstanciée</strong> apparaît,
+            avec le détail de chaque réponse.
+          </p>
+          <p style="margin-bottom:8px">
+            Vous pouvez <strong>reprendre un bloc raté</strong> autant de fois que nécessaire. Votre score
+            cumulé est visible en haut à droite. Vos notes finales nourrissent votre Plan de Match.
+          </p>
+          <p style="margin:0">
+            <strong>Règle d'or :</strong> ce qui compte, ce n'est pas le score parfait — c'est votre
+            <em>discipline</em> sur le terrain dès demain.
+          </p>
+        </div>
+
+        <div class="action-bar" style="justify-content:center;border:none;margin-top:32px">
+          <button class="btn btn-primary" onclick="nextStage()">
+            Démarrer la mission &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 1 — DIAGNOSTIC DE SECTEUR
+         ============================================================ -->
+    <section id="stage-1" class="stage">
+      <div class="eyebrow">Bloc 1 / 9 · Organisation & Gestion</div>
+      <h1 class="stage-title">Le diagnostic <span class="accent">de secteur</span></h1>
+      <p class="lede">
+        Tous les kilomètres ne se valent pas. Avant de poser le premier pied sur le terrain,
+        un commercial performant <em>lit</em> son secteur, le hiérarchise, et choisit où investir
+        son temps. C'est le socle invisible de toute performance.
+      </p>
+
+      <!-- RAPPEL DE COURS -->
+      <div class="card card-cours">
+        <h3>Rappel de cours · La méthode S.C.A.N.</h3>
+        <p>
+          En moins de deux minutes, le radar S.C.A.N. permet d'évaluer la qualité d'une zone
+          avant d'y consacrer une journée entière de prospection :
+        </p>
+        <div class="viz-radar">
+          <div class="viz-radar-cell">
+            <div class="viz-radar-letter">S</div>
+            <div class="viz-radar-name">Structure</div>
+            <div class="viz-radar-desc">Maisons individuelles vs immeubles collectifs</div>
+          </div>
+          <div class="viz-radar-cell">
+            <div class="viz-radar-letter">C</div>
+            <div class="viz-radar-name">Catégorie</div>
+            <div class="viz-radar-desc">Propriétaires occupants vs locataires</div>
+          </div>
+          <div class="viz-radar-cell">
+            <div class="viz-radar-letter">A</div>
+            <div class="viz-radar-name">Ancienneté</div>
+            <div class="viz-radar-desc">Habitat ancien (potentiel travaux) vs récent</div>
+          </div>
+          <div class="viz-radar-cell">
+            <div class="viz-radar-letter">N</div>
+            <div class="viz-radar-name">Niveau d'accès</div>
+            <div class="viz-radar-desc">Stationnement, facilité de passage, densité</div>
+          </div>
+        </div>
+        <p style="margin:0">
+          <strong>Zonage de rentabilité :</strong> zone <span style="color:var(--c-success);font-weight:700">PRIORITAIRE</span> (pavillonnaire ancien dense),
+          zone <span style="color:var(--c-warn);font-weight:700">SECONDAIRE</span> (pavillonnaire récent, repli),
+          zone <span style="color:var(--c-danger);font-weight:700">À ÉVITER</span> (immeubles, locataires, dispersé).
+        </p>
+      </div>
+
+      <h2 class="section-title">Vos exercices</h2>
+
+      <!-- Q1 -->
+      <div class="question" data-qid="b1q1" data-type="qcm" data-correct="b" data-points="1">
+        <span class="q-num">Question 1 · QCM</span>
+        <div class="q-text">Quel est le seul et unique objectif d'un commercial terrain Eco Conso Habitat lors d'une visite à froid ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b1q1','a')">
+            <input type="radio" name="b1q1"><span class="option-label">Vendre une pompe à chaleur immédiatement.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b1q1','b')">
+            <input type="radio" name="b1q1"><span class="option-label">Prendre un rendez-vous qualifié pour une étude technique.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b1q1','c')">
+            <input type="radio" name="b1q1"><span class="option-label">Convaincre techniquement le prospect du bien-fondé d'une PAC.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b1q1','d')">
+            <input type="radio" name="b1q1"><span class="option-label">Distribuer un maximum de flyers dans le quartier.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Exact. Vous n'êtes pas un vendeur, vous êtes un <strong>déclencheur de RDV</strong>. Le terrain ne sert pas à conclure une vente, mais à ouvrir une porte. La vente, elle, se joue plus tard, lors de la visite technique. Tenter de vendre dès la première rencontre, c'est griller un prospect qui aurait pu être qualifié.</p>
+        </template>
+        <template data-fb="bad">
+          <p>Réponse incorrecte. La bonne réponse était : <em>« Prendre un rendez-vous qualifié pour une étude technique »</em>.</p>
+          <p>Le rôle du commercial terrain n'est pas de vendre la PAC en porte-à-porte. C'est de <strong>susciter l'intérêt</strong> et d'obtenir un créneau pour une étude. Vouloir argumenter techniquement ou convaincre dès la première rencontre brûle votre crédibilité et fait fuir les prospects sérieux.</p>
+          <em>Plus c'est simple, plus ça marche. Le non est normal, le oui se travaille.</em>
+        </template>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question" data-qid="b1q2" data-type="qcm" data-correct="c" data-points="1">
+        <span class="q-num">Question 2 · QCM</span>
+        <div class="q-text">Vous arrivez dans un quartier que vous ne connaissez pas. Lequel de ces secteurs allez-vous prioriser ?</div>
+        <div class="q-context">
+          Vous avez le choix entre quatre quartiers situés à proximité égale de votre point de départ.
+          Une seule option correspond pleinement à un secteur de zone <em>prioritaire</em>.
+        </div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b1q2','a')">
+            <input type="radio" name="b1q2"><span class="option-label">Centre-ville dense composé de résidences neuves de 3 à 5 étages.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b1q2','b')">
+            <input type="radio" name="b1q2"><span class="option-label">Lotissement neuf de 2024, maisons RT2020, propriétaires occupants.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b1q2','c')">
+            <input type="radio" name="b1q2"><span class="option-label">Zone pavillonnaire des années 1970-1990, propriétaires occupants, regroupée.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b1q2','d')">
+            <input type="radio" name="b1q2"><span class="option-label">Hameau de 12 maisons isolées dispersées sur 3 km.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Bonne lecture. La zone pavillonnaire ancienne (1970-1990) coche les quatre critères du radar S.C.A.N. : <strong>S</strong>tructure individuelle, <strong>C</strong>atégorie propriétaire, <strong>A</strong>ncienneté favorable au remplacement chaudière, <strong>N</strong>iveau d'accessibilité élevé grâce au regroupement.</p>
+        </template>
+        <template data-fb="bad">
+          <p>Mauvaise lecture du terrain. La bonne réponse est <em>la zone pavillonnaire des années 1970-1990, propriétaires occupants, regroupée</em>.</p>
+          <p>Pourquoi pas les autres ?</p>
+          <p>– Le centre-ville en immeubles : <strong>locataires</strong> majoritaires et <strong>collectif</strong> = aucune décision individuelle possible sur un système de chauffage.</p>
+          <p>– Le lotissement neuf : <strong>habitations récentes</strong> déjà équipées en performance énergétique, donc aucun potentiel travaux.</p>
+          <p>– Le hameau dispersé : critère <strong>N</strong> (niveau d'accès) catastrophique. Vous ferez 5 portes en 2 heures.</p>
+        </template>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question" data-qid="b1q3" data-type="multi" data-correct="a,c,d" data-points="3">
+        <span class="q-num">Question 3 · Sélection multiple</span>
+        <div class="q-text">Parmi les caractéristiques suivantes, lesquelles sont des marqueurs d'une zone <strong>PRIORITAIRE</strong> selon la grille S.C.A.N. ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b1q3','a')">
+            <input type="checkbox"><span class="option-label">Forte densité de maisons individuelles regroupées.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b1q3','b')">
+            <input type="checkbox"><span class="option-label">Construction récente (moins de 5 ans).</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b1q3','c')">
+            <input type="checkbox"><span class="option-label">Habitations de plus de 20 ans, susceptibles de travaux énergétiques.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b1q3','d')">
+            <input type="checkbox"><span class="option-label">Niveau d'accessibilité élevé (stationnement, passages faciles).</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b1q3','e')">
+            <input type="checkbox"><span class="option-label">Quartier dortoir avec présence majoritaire de locataires.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Parfait. Les trois marqueurs prioritaires sont bien : densité de maisons individuelles, ancienneté favorable aux travaux, accessibilité élevée. C'est la combinaison gagnante du radar S.C.A.N.</p>
+        </template>
+        <template data-fb="bad">
+          <p>Les bonnes réponses étaient : <em>forte densité de maisons individuelles</em>, <em>habitations de plus de 20 ans</em>, et <em>niveau d'accessibilité élevé</em>.</p>
+          <p>Une construction récente n'a aucun potentiel travaux ; un quartier de locataires bloque tout pouvoir de décision sur le chauffage. Ce sont précisément les deux pièges que la méthode S.C.A.N. élimine en deux minutes.</p>
+        </template>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question" data-qid="b1q4" data-type="text" data-correct="" data-points="2">
+        <span class="q-num">Question 4 · Réponse libre</span>
+        <div class="q-text">Vous tournez en voiture dans un quartier inconnu. Décrivez en quelques lignes ce que vous observez en 2 minutes pour décider de descendre ou de continuer votre route.</div>
+        <div class="q-context">
+          Soyez concret : citez au moins 3 indicateurs visuels précis et expliquez pourquoi ils vous renseignent
+          sur le potentiel de la zone.
+        </div>
+        <textarea class="answer" oninput="setText('b1q4',this.value)" placeholder="Je regarde d'abord… puis je vérifie… enfin je décide si…"></textarea>
+        <template data-fb="info">
+          <p><strong>Réponse type attendue :</strong></p>
+          <p>« Je regarde d'abord la <strong>structure du bâti</strong> : si je vois majoritairement des maisons individuelles regroupées, je continue d'observer. Si je vois des immeubles ou un habitat très dispersé, je quitte la zone immédiatement. »</p>
+          <p>« Ensuite je repère des <strong>signes de propriété occupante</strong> : jardins entretenus, voitures personnelles dans les allées, boîtes aux lettres avec un seul nom, antennes paraboliques personnelles. »</p>
+          <p>« Enfin, j'estime l'<strong>ancienneté</strong> : style architectural des années 1970-1990, vieilles tuiles, anciennes fenêtres, présence de cheminées… autant de signaux que la chaudière a probablement plus de 15 ans. Si ces trois indicateurs s'alignent : je descends. Sinon, je file. »</p>
+          <em>5 minutes d'analyse = 2 heures gagnées sur le terrain.</em>
+        </template>
+      </div>
+
+      <!-- ACTION BAR -->
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(1)">Valider le bloc 1</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(1)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <!-- DEBRIEF -->
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// Débriefing</span>
+          <h2>Bloc 1 — Diagnostic de secteur</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGES SUIVANTS — INSERTION ICI
+         ============================================================ -->
+    <!-- ============================================================
+         STAGE 2 — QUALIFICATION IPT & THERMOGRAPHIE
+         ============================================================ -->
+    <section id="stage-2" class="stage">
+      <div class="eyebrow">Bloc 2 / 9 · Organisation & Gestion</div>
+      <h1 class="stage-title">Qualifier <span class="accent">en 30 secondes</span></h1>
+      <p class="lede">
+        Le problème, ce n'est jamais le manque de prospects — c'est le mauvais tri.
+        Trois crans suffisent à savoir si un contact mérite votre temps,
+        ou si vous devez passer à la maison suivante.
+      </p>
+
+      <div class="card card-cours">
+        <h3>Rappel de cours · Le verrou I.P.T.</h3>
+        <p>Trois critères à valider pour décider en quelques secondes :</p>
+        <table class="data">
+          <thead>
+            <tr><th>Critère</th><th>Question à se poser</th><th>Si NON</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>I — Intérêt</strong></td><td>La personne est-elle ouverte ? Pose-t-elle des questions ?</td><td>On part.</td></tr>
+            <tr><td><strong>P — Projet</strong></td><td>Y a-t-il un besoin réel (maison ancienne, vieille chaudière, propriétaire) ?</td><td>On part.</td></tr>
+            <tr><td><strong>T — Timing</strong></td><td>Est-ce pour maintenant ou pour jamais ?</td><td>On garde au chaud.</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:16px"><strong>Matrice d'action rapide :</strong></p>
+        <p style="margin:0">
+          <strong style="color:var(--c-success)">3 critères validés</strong> → Proposer le RDV immédiatement.<br>
+          <strong style="color:var(--c-warn)">2 critères validés</strong> → Relancer plus tard (intérêt sans timing immédiat).<br>
+          <strong style="color:var(--c-danger)">0 ou 1 critère</strong> → Abandonner et avancer.
+        </p>
+      </div>
+
+      <h3 style="margin-top:32px;margin-bottom:8px">La thermographie du prospect</h3>
+      <p style="color:var(--c-ink-soft);margin-bottom:8px">
+        Adaptez votre posture à la « température » du prospect :
+      </p>
+      <div class="thermo">
+        <div class="thermo-cell thermo-cold">
+          <div class="thermo-temp">// FROID</div>
+          <div class="thermo-name">Le Terrain</div>
+          <div class="thermo-desc">Ne pense pas au sujet. Ouvrez la porte sans attente.</div>
+        </div>
+        <div class="thermo-cell thermo-warm">
+          <div class="thermo-temp">// TIÈDE</div>
+          <div class="thermo-name">Le Curieux</div>
+          <div class="thermo-desc">Intéressé mais pas pressé. Donnez de la matière.</div>
+        </div>
+        <div class="thermo-cell thermo-hot">
+          <div class="thermo-temp">// CHAUD</div>
+          <div class="thermo-name">Lead / Reco</div>
+          <div class="thermo-desc">A déjà fait une démarche. Verrouillez le RDV.</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Vos exercices</h2>
+
+      <!-- Q1 — Cas pratique IPT -->
+      <div class="question" data-qid="b2q1" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">Question 1 · Cas pratique</span>
+        <div class="q-text">Mme Dubois, 58 ans, vous reçoit sur le pas de la porte. Que décidez-vous ?</div>
+        <div class="q-context">
+          <strong>Situation :</strong> Maison individuelle de 1985, propriétaire occupante. Elle vous dit :
+          « Oui, on a une vieille chaudière au fioul, j'avoue qu'on commence à se renseigner. Mais bon,
+          on n'est pas pressés non plus, peut-être dans 2-3 ans... »
+        </div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b2q1','a')">
+            <input type="radio" name="b2q1"><span class="option-label">Je propose un RDV immédiatement, les 3 critères IPT semblent validés.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b2q1','b')">
+            <input type="radio" name="b2q1"><span class="option-label">Je note ses coordonnées pour une relance planifiée à 2-3 mois : Intérêt et Projet OK, Timing à travailler.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b2q1','c')">
+            <input type="radio" name="b2q1"><span class="option-label">J'abandonne, son timing à 2-3 ans la disqualifie complètement.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b2q1','d')">
+            <input type="radio" name="b2q1"><span class="option-label">J'insiste pour entrer afin de la convaincre que c'est urgent.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Excellente lecture de la matrice IPT. Mme Dubois valide <strong>I</strong>ntérêt (« on commence à se renseigner ») et <strong>P</strong>rojet (maison ancienne, chaudière fioul vétuste, propriétaire), mais le <strong>T</strong>iming est lointain. C'est une typique <em>relance planifiée</em> : 2 critères sur 3, on garde au chaud, on note la date dans le tableau de suivi, et on revient au bon moment. Une relance, ce n'est pas une pression, c'est un rappel au bon moment.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est : <em>« Je note ses coordonnées pour une relance planifiée à 2-3 mois »</em>.</p>
+          <p>Mme Dubois est un cas d'école IPT à <strong>2 critères sur 3</strong> : I et P validés, T à travailler. Ce n'est ni un RDV immédiat (forcer reviendrait à la perdre), ni un abandon (vous laisseriez filer un prospect qualifié). C'est précisément à quoi sert la <strong>relance planifiée</strong> : maintenir le contact sans pression, et revenir au bon moment.</p>
+          <p>Insister pour entrer à ce stade serait pris pour de l'agressivité commerciale et fermerait définitivement la porte.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Tri rapide -->
+      <div class="question" data-qid="b2q2" data-type="qcm" data-correct="d" data-points="2">
+        <span class="q-num">Question 2 · Tri rapide</span>
+        <div class="q-text">Lequel de ces 4 prospects appelle l'<strong>action immédiate « Proposer un RDV »</strong> ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b2q2','a')">
+            <input type="radio" name="b2q2"><span class="option-label">M. Lefèvre — locataire, intéressé, pas pressé.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b2q2','b')">
+            <input type="radio" name="b2q2"><span class="option-label">Mme Petit — propriétaire d'une maison neuve, curieuse, voudrait des infos.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b2q2','c')">
+            <input type="radio" name="b2q2"><span class="option-label">M. Roux — propriétaire, vieille chaudière, mais ne veut pas de RDV pour l'instant.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b2q2','d')">
+            <input type="radio" name="b2q2"><span class="option-label">Mme Garcia — propriétaire, chaudière en panne récurrente, cherche activement une solution.</span><span class="option-icon">✔</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Bingo. Mme Garcia coche les 3 crans IPT : <strong>I</strong>ntérêt (cherche activement), <strong>P</strong>rojet (chaudière en panne récurrente, propriétaire), <strong>T</strong>iming (urgence implicite). C'est typiquement le profil <em>chaud</em> sur la thermographie. On verrouille le RDV tout de suite.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>Mme Garcia</em>. C'est la seule qui valide les 3 critères IPT simultanément.</p>
+          <p>– M. Lefèvre est <strong>locataire</strong> : critère P éliminé d'emblée (il ne décide pas).</p>
+          <p>– Mme Petit a une <strong>maison neuve</strong> : aucun projet de remplacement de chauffage à court terme.</p>
+          <p>– M. Roux a le profil mais refuse le RDV : intérêt absent, on ne force pas, on planifie une relance.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Question magique -->
+      <div class="question" data-qid="b2q3" data-type="qcm" data-correct="c" data-points="1">
+        <span class="q-num">Question 3 · Connaissance méthode</span>
+        <div class="q-text">Quelle est la « question magique » qui permet de qualifier un prospect en 5 secondes ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b2q3','a')">
+            <input type="radio" name="b2q3"><span class="option-label">« Voulez-vous acheter une pompe à chaleur aujourd'hui ? »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b2q3','b')">
+            <input type="radio" name="b2q3"><span class="option-label">« Saviez-vous qu'il existe des aides de l'État pour le chauffage ? »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b2q3','c')">
+            <input type="radio" name="b2q3"><span class="option-label">« Avez-vous déjà réfléchi à améliorer votre système de chauffage ? »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b2q3','d')">
+            <input type="radio" name="b2q3"><span class="option-label">« Quelle est votre facture annuelle de chauffage ? »</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Exact. Cette question fait apparaître les 3 critères IPT en une phrase : la réaction du prospect (intérêt), la nature de sa réponse (existence d'un projet) et son éventuelle indication de calendrier (timing). C'est ouvert, non commercial, non intrusif.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est : <em>« Avez-vous déjà réfléchi à améliorer votre système de chauffage ? »</em></p>
+          <p>Pourquoi ? Parce qu'elle est <strong>ouverte</strong>, <strong>non commerciale</strong>, et qu'elle fait surgir les 3 critères IPT (intérêt, projet, timing) dans la réponse spontanée. Les autres formulations sont soit trop directes (vente immédiate), soit trop techniques (facture), soit dirigistes (aides) — toutes provoquent un réflexe de fermeture.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Réponse libre -->
+      <div class="question" data-qid="b2q4" data-type="text" data-points="2">
+        <span class="q-num">Question 4 · Mise en mots</span>
+        <div class="q-text">Reformulez en vos propres mots la différence entre un prospect <em>tiède</em> et un prospect <em>chaud</em>, et ce que cela change dans votre approche.</div>
+        <textarea class="answer" oninput="setText('b2q4',this.value)" placeholder="Le prospect tiède... à l'inverse, le chaud..."></textarea>
+        <template data-fb="info">
+          <p><strong>Réponse type attendue :</strong></p>
+          <p>« Le prospect <strong>tiède</strong> est intéressé par le sujet mais n'est pas dans une démarche active. Il regarde, il se renseigne, il compare, mais sans urgence. Avec lui, je dois <strong>donner de la matière</strong>, créer la curiosité, expliquer — et accepter que le RDV se prenne après une ou deux relances. »</p>
+          <p>« Le prospect <strong>chaud</strong>, lui, a déjà fait une démarche concrète : il cherche activement une solution. Avec lui, je n'ai pas besoin de convaincre, juste de <strong>verrouiller le RDV rapidement</strong> avant qu'il aille chez un concurrent. »</p>
+          <em>Plus le prospect est chaud, moins tu dois convaincre.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(2)">Valider le bloc 2</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(2)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// Débriefing</span>
+          <h2>Bloc 2 — Qualification IPT</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 3 — ORGANISATION DU TEMPS
+         ============================================================ -->
+    <section id="stage-3" class="stage">
+      <div class="eyebrow">Bloc 3 / 9 · Organisation & Gestion</div>
+      <h1 class="stage-title">Le rythme <span class="accent">de la réussite</span></h1>
+      <p class="lede">
+        Un commercial désorganisé travaille beaucoup… mais gagne peu.
+        Le temps n'est pas extensible : c'est votre seul vrai capital.
+        Apprenez à le structurer pour transformer chaque heure en revenu.
+      </p>
+
+      <div class="card card-cours">
+        <h3>Rappel de cours · La courbe d'énergie de la journée</h3>
+        <p>Les meilleures heures doivent être utilisées pour les actions les plus dures (la prospection) :</p>
+        <div class="steps">
+          <div class="step" style="border-top:4px solid var(--c-accent)">
+            <div class="step-num" style="background:var(--c-accent)">1</div>
+            <h4>Matin (9h–12h)</h4>
+            <p><strong>Énergie maximale.</strong> Prospection terrain dans les zones prioritaires. Vous êtes au pic de votre concentration.</p>
+          </div>
+          <div class="step" style="border-top:4px solid var(--c-ink-soft)">
+            <div class="step-num" style="background:var(--c-ink-soft)">2</div>
+            <h4>Midi (12h–14h)</h4>
+            <p><strong>Transition.</strong> Pause, déplacements, organisation de l'après-midi. Pas de prospection : vous êtes inefficace.</p>
+          </div>
+          <div class="step" style="border-top:4px solid var(--c-primary)">
+            <div class="step-num" style="background:var(--c-primary)">3</div>
+            <h4>Après-midi (14h–18h)</h4>
+            <p><strong>Consolidation.</strong> RDV programmés, relances téléphoniques, suivi. Énergie modérée mais relationnelle.</p>
+          </div>
+        </div>
+        <p style="margin:0"><strong>Travail en zone vs Ping-Pong terrain :</strong> regrouper les actions par quartier, épuiser une zone avant d'en changer. Moins vous vous déplacez inutilement, plus vous performez.</p>
+      </div>
+
+      <h2 class="section-title">Vos exercices</h2>
+
+      <!-- Q1 -->
+      <div class="question" data-qid="b3q1" data-type="qcm" data-correct="a" data-points="2">
+        <span class="q-num">Question 1 · QCM</span>
+        <div class="q-text">Vous démarrez votre journée à 9h00. Quelle activité doit absolument occuper vos 3 premières heures ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b3q1','a')">
+            <input type="radio" name="b3q1"><span class="option-label">La prospection terrain dans une zone prioritaire identifiée la veille.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b3q1','b')">
+            <input type="radio" name="b3q1"><span class="option-label">Les relances téléphoniques de mes prospects en cours.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b3q1','c')">
+            <input type="radio" name="b3q1"><span class="option-label">La mise à jour de mon tableau de bord et l'envoi des comptes rendus.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b3q1','d')">
+            <input type="radio" name="b3q1"><span class="option-label">La préparation logistique de mes RDV de l'après-midi.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Exact. La prospection est l'action <strong>la plus dure mentalement</strong> de la journée : refus, objections, énergie sociale. Elle exige donc votre pic de concentration, qui se situe le matin. Tout ce qui est administratif, relancé téléphoniquement ou logistique peut attendre l'après-midi.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>la prospection terrain</em>.</p>
+          <p>C'est la règle d'or de la courbe d'énergie : les <strong>meilleures heures</strong> doivent servir aux <strong>actions les plus dures</strong>. Les relances téléphoniques, les CR et la logistique sont importants, mais ce sont des activités de moindre intensité émotionnelle. Les caser le matin, c'est gaspiller votre pic de performance.</p>
+        </template>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question" data-qid="b3q2" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">Question 2 · Optimisation des déplacements</span>
+        <div class="q-text">Vous avez 4 RDV ou rendez-vous prévus jeudi : un à 9h, un à 11h, un à 14h, un à 16h, dans 4 quartiers différents. Que faites-vous ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b3q2','a')">
+            <input type="radio" name="b3q2"><span class="option-label">Je suis l'ordre proposé, c'est plus simple.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b3q2','b')">
+            <input type="radio" name="b3q2"><span class="option-label">Je commence par le RDV le plus loin pour rentrer ensuite vers ma base.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b3q2','c')">
+            <input type="radio" name="b3q2"><span class="option-label">Je tente de regrouper et négocier les horaires pour suivre une logique géographique.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b3q2','d')">
+            <input type="radio" name="b3q2"><span class="option-label">J'annule deux RDV pour ne garder que les plus proches.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>C'est la bonne réflexion. Le « ping-pong terrain » est l'ennemi numéro 1 du commercial. Avant d'accepter un horaire, on regarde la carte : <strong>regrouper par quartier</strong>, suivre un trajet logique, anticiper les déplacements la veille. Un RDV peut souvent se décaler d'une demi-heure : c'est la moitié du temps qu'on gagne en transport.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>tenter de regrouper et négocier les horaires</em>.</p>
+          <p>Subir l'ordre des RDV, c'est accepter de transformer sa journée en ping-pong : retours multiples au même endroit, déplacements constants, énergie gaspillée. Annuler des RDV ferait perdre des opportunités, et commencer par le plus loin est rarement optimal sans calcul. La bonne pratique : <strong>négocier des créneaux</strong> pour qu'ils s'enchaînent géographiquement.</p>
+        </template>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question" data-qid="b3q3" data-type="multi" data-correct="b,c,e" data-points="3">
+        <span class="q-num">Question 3 · Sélection multiple</span>
+        <div class="q-text">Quelles sont les caractéristiques d'un <strong>travail en zone</strong> efficace ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b3q3','a')">
+            <input type="checkbox"><span class="option-label">Couvrir le maximum de communes différentes dans la même journée.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b3q3','b')">
+            <input type="checkbox"><span class="option-label">Regrouper les actions par quartier ou bloc de rues.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b3q3','c')">
+            <input type="checkbox"><span class="option-label">Suivre une logique de progression géographique.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b3q3','d')">
+            <input type="checkbox"><span class="option-label">Improviser le trajet en fonction des opportunités du moment.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b3q3','e')">
+            <input type="checkbox"><span class="option-label">Anticiper le trajet la veille au soir.</span><span class="option-icon">✔</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Excellente synthèse. Le travail en zone, c'est une logique d'épuisement systématique : on regroupe, on progresse, on anticipe. Le contraire, c'est l'improvisation et la dispersion — exactement ce que la fiche mémo nomme le <em>« Ping-Pong Terrain »</em>.</p>
+        </template>
+        <template data-fb="bad">
+          <p>Les bonnes réponses étaient : <em>regrouper par quartier</em>, <em>suivre une logique de progression</em>, <em>anticiper la veille</em>.</p>
+          <p>Multiplier les communes ou improviser le trajet sont précisément les marqueurs du « Ping-Pong Terrain » : déplacements constants, retours multiples au même endroit, dispersion énergétique. Vous travaillez beaucoup, mais vous performez peu.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Cas pratique organisationnel -->
+      <div class="question" data-qid="b3q4" data-type="text" data-points="3">
+        <span class="q-num">Question 4 · Plan de semaine</span>
+        <div class="q-text">Construisez en quelques lignes votre semaine type idéale, en respectant la logique : Lundi (préparation), Mardi-Mercredi-Jeudi (prospection intensive), Vendredi (suivi/optimisation).</div>
+        <div class="q-context">
+          Précisez pour chaque jour : matin (9h-12h), après-midi (14h-18h). Ne soyez pas vague : indiquez des actions concrètes.
+        </div>
+        <textarea class="answer" oninput="setText('b3q4',this.value)" placeholder="Lundi matin : ... Lundi après-midi : ... Mardi matin : ..."></textarea>
+        <template data-fb="info">
+          <p><strong>Exemple de semaine type attendue :</strong></p>
+          <p><strong>Lundi</strong> — Matin : préparation stratégique (lecture du secteur, identification des zones, planification des trajets). Après-midi : relances téléphoniques des prospects « tièdes ».</p>
+          <p><strong>Mardi / Mercredi / Jeudi</strong> — Matin : prospection intensive sur les zones prioritaires (porte-à-porte). Après-midi : RDV honorés, suivi des nouveaux prospects, relances courtes des prospects « chauds ».</p>
+          <p><strong>Vendredi</strong> — Matin : finalisation des dossiers de la semaine, mise à jour du tableau de bord, suivi des engagements. Après-midi : optimisation (analyse des ratios, préparation logistique de la semaine suivante, débrief).</p>
+          <em>Une semaine organisée = moins de stress + plus de résultats.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(3)">Valider le bloc 3</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(3)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// Débriefing</span>
+          <h2>Bloc 3 — Organisation du temps</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 4 — SUIVI & RELANCES
+         ============================================================ -->
+    <section id="stage-4" class="stage">
+      <div class="eyebrow">Bloc 4 / 9 · Organisation & Gestion</div>
+      <h1 class="stage-title">L'argent <span class="accent">est dans le suivi</span></h1>
+      <p class="lede">
+        La majorité absolue des ventes ne se conclut pas au premier contact, mais à la relance.
+        Un prospect non suivi est un prospect perdu. Le suivi, c'est ce qui sépare le commercial
+        moyen du commercial régulièrement performant.
+      </p>
+
+      <div class="card card-cours">
+        <h3>Rappel de cours · Le tableau de bord simplifié</h3>
+        <p>Un bon suivi tient sur une seule feuille. Cinq colonnes suffisent :</p>
+        <table class="data">
+          <thead>
+            <tr><th>Nom / Contact</th><th>Niveau d'intérêt</th><th>Projet</th><th>Timing</th><th>Prochaine action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>M. Martin</td><td>Fort</td><td>Oui</td><td>Immédiat</td><td>Prendre RDV</td></tr>
+            <tr><td>Mme Dupont</td><td>Moyen</td><td>Oui</td><td>3 mois</td><td>Relancer fin mars</td></tr>
+            <tr><td>M. Bernard</td><td>Faible</td><td>Non</td><td>+6 mois</td><td>Relance occasionnelle</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:16px;margin-bottom:0"><strong>Règle :</strong> ne jamais quitter un prospect sans une autorisation de relance ou un prochain rendez-vous fixé.</p>
+      </div>
+
+      <h3 style="margin-top:32px;margin-bottom:8px">La matrice des relances</h3>
+      <div class="matrix">
+        <div class="matrix-corner"></div>
+        <div class="matrix-axis-x">Long terme</div>
+        <div class="matrix-axis-x">Immédiat</div>
+        <div class="matrix-axis-y" style="writing-mode:vertical-rl;transform:rotate(180deg)">Fort intérêt</div>
+        <div class="matrix-cell" style="background:var(--c-primary-soft);border-color:var(--c-primary)">
+          <h4>Relance Planifiée</h4>
+          <p>Programmer à 2-3 mois avec une date précise.</p>
+        </div>
+        <div class="matrix-cell" style="background:var(--c-accent-soft);border-color:var(--c-accent)">
+          <h4>RDV Immédiat</h4>
+          <p>Verrouiller la rencontre tout de suite.</p>
+        </div>
+        <div class="matrix-axis-y" style="writing-mode:vertical-rl;transform:rotate(180deg)">Intérêt moyen</div>
+        <div class="matrix-cell">
+          <h4>Relance Occasionnelle</h4>
+          <p>Maintenir le contact sans pression.</p>
+        </div>
+        <div class="matrix-cell" style="background:var(--c-primary-soft);border-color:var(--c-primary)">
+          <h4>Relance Courte</h4>
+          <p>Rappel rapide sous quelques jours.</p>
+        </div>
+      </div>
+
+      <h2 class="section-title">Vos exercices</h2>
+
+      <!-- Q1 -->
+      <div class="question" data-qid="b4q1" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">Question 1 · Choix de relance</span>
+        <div class="q-text">M. Lopez vous a accueilli, intérêt fort, projet réel, mais il vous dit : « Rappelez-moi en septembre, on aura clôturé nos travaux en cours. » Nous sommes en avril. Que notez-vous au tableau de bord ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b4q1','a')">
+            <input type="radio" name="b4q1"><span class="option-label">Aucune action — son timing est trop lointain.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b4q1','b')">
+            <input type="radio" name="b4q1"><span class="option-label">Relance planifiée pour début septembre, avec date précise dans l'agenda.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b4q1','c')">
+            <input type="radio" name="b4q1"><span class="option-label">Le rappeler chaque mois pour entretenir la relation.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b4q1','d')">
+            <input type="radio" name="b4q1"><span class="option-label">Le forcer à prendre un RDV maintenant pour ne pas le perdre.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Exact. M. Lopez est un cas typique de la matrice : <strong>fort intérêt + timing long terme</strong> = relance planifiée. La clé, c'est de noter une <strong>date précise</strong> (par exemple le 1er septembre) dans le tableau de bord. Sans date, vous oublierez. Et un prospect non relancé au bon moment, c'est un prospect perdu.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>relance planifiée pour début septembre, avec date précise</em>.</p>
+          <p>Ne rien faire, c'est jeter à la poubelle un prospect chaud qui se rappellera de vous en septembre seulement si vous l'avez relancé. Le rappeler tous les mois, c'est de la pression — il vous a donné un délai, respectez-le. Le forcer maintenant, c'est griller la relation.</p>
+          <p>La discipline du suivi, c'est précisément cela : noter la bonne action, à la bonne date, dans le bon outil.</p>
+        </template>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question" data-qid="b4q2" data-type="qcm" data-correct="d" data-points="2">
+        <span class="q-num">Question 2 · Discipline de sortie</span>
+        <div class="q-text">Vous quittez un prospect qui ne souhaite pas prendre de RDV mais vous a écouté avec intérêt. Quelle est l'action absolue à ne jamais négliger ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b4q2','a')">
+            <input type="radio" name="b4q2"><span class="option-label">Lui laisser une carte de visite et passer à la maison suivante.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b4q2','b')">
+            <input type="radio" name="b4q2"><span class="option-label">Lui demander son adresse mail pour lui envoyer une plaquette.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b4q2','c')">
+            <input type="radio" name="b4q2"><span class="option-label">Insister une dernière fois pour tenter d'arracher un RDV.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b4q2','d')">
+            <input type="radio" name="b4q2"><span class="option-label">Obtenir une autorisation de relance ou fixer un prochain contact.</span><span class="option-icon">✔</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Parfaite discipline. La règle est simple et non négociable : <em>« Ne jamais quitter un prospect sans une autorisation de relance ou un prochain rendez-vous fixé. »</em> C'est ce qui transforme un contact ponctuel en opportunité durable.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>obtenir une autorisation de relance ou fixer un prochain contact</em>.</p>
+          <p>Une carte de visite seule ne suffit pas (95% finissent à la poubelle). Demander un mail sans engagement de suivi est un coup d'épée dans l'eau. Et insister, c'est la garantie de fermer la porte. La seule action qui crée de la valeur durable, c'est l'engagement réciproque sur un futur contact.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Cas chiffré -->
+      <div class="question" data-qid="b4q3" data-type="qcm" data-correct="c" data-points="3">
+        <span class="q-num">Question 3 · Diagnostic chiffré</span>
+        <div class="q-text">Vous tenez à jour votre tableau de bord. Sur le mois écoulé, vous avez 60 contacts, 25 échanges qualitatifs, 0 RDV obtenu. Quel est votre diagnostic ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b4q3','a')">
+            <input type="radio" name="b4q3"><span class="option-label">Problème de volume : il faut augmenter le nombre de contacts.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b4q3','b')">
+            <input type="radio" name="b4q3"><span class="option-label">Problème d'accroche : trop de contacts ne deviennent pas des échanges.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b4q3','c')">
+            <input type="radio" name="b4q3"><span class="option-label">Problème de discours / objection : le dialogue s'installe mais ne convertit pas.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b4q3','d')">
+            <input type="radio" name="b4q3"><span class="option-label">C'est normal, il n'y a rien à améliorer.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Bon diagnostic. Votre taux contacts→échanges est correct (40%), mais votre taux échanges→RDV est de <strong>0%</strong>. La fuite est <strong>en bas du tunnel</strong> : votre discours et/ou votre traitement des objections empêchent la conversion finale. Action corrective : travailler le pitch, l'argumentation et la prise de RDV.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>problème de discours / objection</em>.</p>
+          <p>Lecture du tunnel : 60 contacts → 25 échanges = 42% (bon). Mais 25 échanges → 0 RDV = 0%. La fuite n'est ni en haut (volume) ni au milieu (accroche), elle est <strong>en bas</strong> : le dialogue s'installe mais ne convertit pas. C'est typiquement un problème de pitch, de gestion d'objection ou de prise de RDV (le « closing »).</p>
+          <p>Sans diagnostic chiffré, vous travailleriez à l'aveugle. <em>Ce que tu ne mesures pas, tu ne le maîtrises pas.</em></p>
+        </template>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question" data-qid="b4q4" data-type="text" data-points="2">
+        <span class="q-num">Question 4 · Posture</span>
+        <div class="q-text">Pourquoi peut-on dire qu'« une relance n'est pas une pression » ? Justifiez en 3-4 lignes.</div>
+        <textarea class="answer" oninput="setText('b4q4',this.value)" placeholder="Une relance bien faite..."></textarea>
+        <template data-fb="info">
+          <p><strong>Réponse type attendue :</strong></p>
+          <p>« Une relance n'est pas une pression parce qu'elle <strong>respecte le rythme du prospect</strong>. C'est un rappel au bon moment, dans un timing qui a souvent été convenu avec lui. Le prospect oublie naturellement les sujets non urgents : la relance lui rend service en remettant le sujet à l'agenda, sans forcer la décision. »</p>
+          <p>« La pression, à l'inverse, c'est insister, multiplier les contacts, ne pas accepter le délai donné. La frontière, c'est <strong>la promesse tenue</strong> : si le prospect a dit septembre, je le rappelle en septembre — pas en juin. »</p>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(4)">Valider le bloc 4</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(4)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// Débriefing</span>
+          <h2>Bloc 4 — Suivi & Relances</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 5 — RÉSEAU & RECOMMANDATIONS
+         ============================================================ -->
+    <section id="stage-5" class="stage">
+      <div class="eyebrow">Bloc 5 / 9 · Organisation & Gestion</div>
+      <h1 class="stage-title">Le réseau, <span class="accent">votre accélérateur</span></h1>
+      <p class="lede">
+        Le terrain crée le volume. Le réseau crée la qualité. Combinés, ils forment l'écosystème
+        du commercial performant. Un bon réseau vous fait gagner du temps et de l'argent —
+        c'est votre levier ultime contre la prospection froide.
+      </p>
+
+      <div class="card card-cours">
+        <h3>Rappel de cours · Réseau réel vs réseau virtuel</h3>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div style="padding:20px;background:var(--c-accent-soft);border-radius:var(--radius-sm);border-left:4px solid var(--c-accent)">
+            <h4 style="color:var(--c-accent)">Réseau Réel — Le Cœur</h4>
+            <p style="font-size:14px;margin:0;color:var(--c-ink-soft)">Clients satisfaits, voisins, artisans (plombiers, électriciens, couvreurs), commerçants locaux. Les relations humaines directes qui apportent la confiance.</p>
+          </div>
+          <div style="padding:20px;background:var(--c-primary-soft);border-radius:var(--radius-sm);border-left:4px solid var(--c-primary)">
+            <h4 style="color:var(--c-primary)">Réseau Virtuel — L'Amplificateur</h4>
+            <p style="font-size:14px;margin:0;color:var(--c-ink-soft)">Groupes Facebook locaux, groupes WhatsApp de quartier, LinkedIn. La résonance digitale de vos actions terrain.</p>
+          </div>
+        </div>
+        <p style="margin:16px 0 0"><strong>La question clé :</strong> <em>« Connaissez-vous quelqu'un autour de vous qui pourrait être intéressé par une étude de chauffage gratuite ? »</em></p>
+        <p style="margin:8px 0 0">Naturelle. Simple. Sans aucune pression. <strong>Si tu ne demandes pas, tu n'obtiens pas.</strong></p>
+      </div>
+
+      <h2 class="section-title">Vos exercices</h2>
+
+      <!-- Q1 -->
+      <div class="question" data-qid="b5q1" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">Question 1 · Posture</span>
+        <div class="q-text">Vous venez d'effectuer une étude technique chez un client qui a accepté un devis. À quel moment précis lui demandez-vous une recommandation ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b5q1','a')">
+            <input type="radio" name="b5q1"><span class="option-label">Jamais : c'est intrusif et inconfortable.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b5q1','b')">
+            <input type="radio" name="b5q1"><span class="option-label">Au début, avant même l'étude, pour gagner du temps.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b5q1','c')">
+            <input type="radio" name="b5q1"><span class="option-label">À la fin, dans un moment positif, juste après la signature ou l'engagement.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b5q1','d')">
+            <input type="radio" name="b5q1"><span class="option-label">Par SMS quelques semaines après les travaux, pour ne pas le déranger.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Bonne intuition. Le moment idéal pour demander une recommandation, c'est quand le client est dans une <strong>énergie positive</strong> : juste après la signature, juste après les travaux réussis, juste après un retour client favorable. Demander avant l'étude paraît opportuniste, demander par SMS plus tard fait perdre le moment d'enthousiasme. Et ne jamais demander, c'est se priver du levier le plus rentable.</p>
+        </template>
+        <template data-fb="bad">
+          <p>La bonne réponse est <em>à la fin, dans un moment positif</em>.</p>
+          <p>Demander une recommandation au moment où le client est satisfait et engagé, c'est la situation idéale : il a confiance en vous, il vient de prendre une décision, il a envie de la partager. Le SMS différé manque ce moment d'émotion. Avant l'étude, vous n'avez encore rien apporté : aucune légitimité. Et ne jamais demander vous ferme un canal d'acquisition pourtant essentiellement gratuit.</p>
+        </template>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question" data-qid="b5q2" data-type="multi" data-correct="a,b,d" data-points="3">
+        <span class="q-num">Question 2 · Sources de réseau réel</span>
+        <div class="q-text">Parmi ces interlocuteurs, lesquels font partie de votre <strong>réseau réel</strong> à activer prioritairement ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b5q2','a')">
+            <input type="checkbox"><span class="option-label">Le plombier-chauffagiste local avec qui vous travaillez en complémentarité.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b5q2','b')">
+            <input type="checkbox"><span class="option-label">Vos clients satisfaits des dernières installations.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b5q2','c')">
+            <input type="checkbox"><span class="option-label">Les abonnés anonymes d'une page Facebook nationale sur les PAC.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b5q2','d')">
+            <input type="checkbox"><span class="option-label">Les commerçants de votre secteur (boulanger, pharmacien, garagiste).</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b5q2','e')">
+            <input type="checkbox"><span class="option-label">Les contacts achetés sur une base de données externe.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>Parfait. Le réseau réel se compose <strong>de personnes réelles que vous connaissez</strong> et qui vous connaissent. Artisans complémentaires (jamais concurrents !), clients satisfaits, et commerçants de proximité forment le triangle gagnant. Les abonnés anonymes ou les bases achetées ne sont ni un réseau, ni un tissu de confiance.</p>
+        </template>
+        <template data-fb="bad">
+          <p>Les bonnes réponses étaient : <em>plombier-chauffagiste partenaire, clients satisfaits, commerçants du secteur</em>.</p>
+          <p>Le réseau réel repose sur la <strong>confiance interpersonnelle</strong> et la proximité géographique. Les abonnés anonymes d'une page Facebook nationale ou les contacts d'une base achetée n'ont aucune relation préalable avec vous : ce ne sont pas des relais, ce sont des adresses froides.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Réponse libre -->
+      <div class="question" data-qid="b5q3" data-type="text" data-points="3">
+        <span class="q-num">Question 3 · Activation</span>
+        <div class="q-text">Listez 3 actions concrètes que vous pouvez mettre en place dès cette semaine pour activer votre réseau (réel et/ou virtuel) sur votre secteur.</div>
+        <textarea class="answer" oninput="setText('b5q3',this.value)" placeholder="Action 1 : ... Action 2 : ... Action 3 : ..."></textarea>
+        <template data-fb="info">
+          <p><strong>Exemples d'actions concrètes attendues :</strong></p>
+          <p><strong>Action 1 :</strong> Identifier 2 artisans complémentaires (plombier, électricien) sur mon secteur, les rencontrer dans la semaine pour leur proposer un partenariat de recommandation mutuelle.</p>
+          <p><strong>Action 2 :</strong> Rappeler les 5 derniers clients satisfaits pour prendre de leurs nouvelles, et leur poser naturellement la question : <em>« Connaissez-vous quelqu'un autour de vous qui pourrait être intéressé ? »</em></p>
+          <p><strong>Action 3 :</strong> Rejoindre 2 ou 3 groupes Facebook locaux (ex. « Vivre à [Ma Commune] », « Bons plans [Mon Département] ») et y partager du contenu utile (économies d'énergie, retours d'installation) avant toute approche commerciale.</p>
+          <p>Bonus : laisser systématiquement une recommandation sur Google Maps après chaque chantier réussi.</p>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(5)">Valider le bloc 5</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(5)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// Débriefing</span>
+          <h2>Bloc 5 — Réseau & Recommandations</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 6 — MÉTHODE A.D.R. (CHARTE TACTIQUE)
+         ============================================================ -->
+    <section id="stage-6" class="stage">
+      <div class="eyebrow">// BLOC 06 / 09 · DÉVELOPPER SON SECTEUR</div>
+      <h1 class="stage-title">L'architecture <span class="accent">A.D.R.</span></h1>
+      <p class="lede">
+        Si tu ne sais pas où tu vas, le prospect ne te suivra pas. La méthode A.D.R. structure
+        ton entretien terrain en 3 temps inviolables : <strong>Accroche</strong>,
+        <strong>Découverte</strong>, <strong>RDV</strong>. Pas de découverte = pas de RDV.
+      </p>
+
+      <div class="card card-cours">
+        <h3>// RAPPEL TACTIQUE — La séquence A.D.R.</h3>
+        <table class="data" style="margin-top:16px">
+          <thead>
+            <tr><th>Lettre</th><th>Phase</th><th>Objectif tactique</th><th>Durée cible</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>Accroche</td><td>Capter l'attention sans paraître commercial.</td><td>≤ 20 sec</td></tr>
+            <tr><td><strong>D</strong></td><td>Découverte</td><td>Faire parler le prospect. 2 questions minimum.</td><td>1-2 min</td></tr>
+            <tr><td><strong>R</strong></td><td>RDV</td><td>Proposer naturellement l'étape suivante.</td><td>30 sec</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:16px;margin-bottom:0">
+          <strong>// Règle des 80% :</strong> la préparation enlève 80% du stress. Un commercial préparé
+          est un commercial confiant. <em>L'improvisation est l'ennemie du terrain.</em>
+        </p>
+      </div>
+
+      <h2 class="section-title">// Vos exercices</h2>
+
+      <!-- Q1 — Reconnaître les phases -->
+      <div class="question" data-qid="b6q1" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 1 — Reconnaissance de phase</span>
+        <div class="q-text">Quelle phrase correspond à une <strong>Accroche A.D.R.</strong> bien construite ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b6q1','a')">
+            <input type="radio" name="b6q1"><span class="option-label">« Bonjour, je viens vous proposer notre nouvelle pompe à chaleur Daikin, vous économiserez 60% sur votre facture. »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b6q1','b')">
+            <input type="radio" name="b6q1"><span class="option-label">« Bonjour Madame, je passe dans le quartier pour informer les propriétaires des aides actuelles sur le chauffage. Je peux vous poser deux questions rapides ? »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b6q1','c')">
+            <input type="radio" name="b6q1"><span class="option-label">« Vous avez 5 minutes ? J'ai un super produit révolutionnaire à vous présenter. »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b6q1','d')">
+            <input type="radio" name="b6q1"><span class="option-label">« Bonjour, c'est pour signer un devis de pompe à chaleur. »</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Cible touchée. Cette accroche tient en moins de 20 secondes, elle est <strong>naturelle, courte et non commerciale</strong>. Elle annonce une mission d'information (pas une vente), cible explicitement les propriétaires (filtre IPT), et termine sur une demande d'autorisation polie. C'est exactement ce que stipule la Phase 1 du protocole : <em>« Je passe pour informer… »</em></p>
+        </template>
+        <template data-fb="bad">
+          <p>// Échec d'engagement. La bonne réponse est la formule : <em>« Je passe dans le quartier pour informer les propriétaires des aides actuelles… »</em></p>
+          <p>Les autres options grillent immédiatement la conversation : la première est commerciale dès la phrase 1 (vendeur démasqué), la troisième est intrusive et survendeuse, la quatrième est mensongère et brûle votre crédibilité.</p>
+          <p>L'accroche ne vend rien. Elle <strong>ouvre une porte</strong>.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Découverte -->
+      <div class="question" data-qid="b6q2" data-type="multi" data-correct="a,c,d" data-points="3">
+        <span class="q-num">// Question 2 — Phase Découverte</span>
+        <div class="q-text">Quelles questions sont pertinentes en phase <strong>Découverte</strong> pour faire parler le prospect ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b6q2','a')">
+            <input type="checkbox"><span class="option-label">« Quel système de chauffage avez-vous actuellement ? »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b6q2','b')">
+            <input type="checkbox"><span class="option-label">« Combien êtes-vous prêt à investir aujourd'hui ? »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b6q2','c')">
+            <input type="checkbox"><span class="option-label">« Avez-vous déjà songé à améliorer votre confort thermique ? »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b6q2','d')">
+            <input type="checkbox"><span class="option-label">« Êtes-vous propriétaire de la maison ? »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b6q2','e')">
+            <input type="checkbox"><span class="option-label">« Voulez-vous signer un bon de commande aujourd'hui ? »</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Excellente sélection. Les 3 bonnes questions partagent les mêmes caractéristiques : ouvertes, non engageantes commercialement, et utiles à la qualification IPT. Elles font parler le prospect sans le braquer.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Les bonnes questions étaient : sur le <em>système actuel</em>, sur le <em>confort thermique</em>, et sur la <em>propriété du bien</em>.</p>
+          <p>Demander un budget ou une signature en phase Découverte, c'est sauter directement à la phase de vente alors que vous n'avez encore rien découvert. Ces questions ferment la conversation au lieu de l'ouvrir. La phase D, c'est la phase où <strong>le commercial questionne et écoute</strong>, pas où il vend.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Construire son pitch -->
+      <div class="question" data-qid="b6q3" data-type="text" data-points="3">
+        <span class="q-num">// Question 3 — Construction tactique</span>
+        <div class="q-text">Rédigez votre propre <strong>accroche personnelle</strong> de moins de 20 secondes, applicable dès demain matin.</div>
+        <div class="q-context">
+          Contraintes : courte, naturelle, non commerciale, doit annoncer le sujet sans vendre,
+          doit demander une autorisation à la fin.
+        </div>
+        <textarea class="answer" oninput="setText('b6q3',this.value)" placeholder="« Bonjour Madame / Monsieur, je passe..."></textarea>
+        <template data-fb="info">
+          <p><strong>// Exemple d'accroche calibrée :</strong></p>
+          <p><em>« Bonjour Madame / Monsieur. Je m'appelle [Prénom], je travaille pour Eco Conso Habitat. Je passe dans le quartier aujourd'hui pour informer les propriétaires des nouvelles aides disponibles sur le remplacement des anciens systèmes de chauffage. Je peux vous poser une ou deux questions rapides ? »</em></p>
+          <p>Décortiquons :</p>
+          <p>• <strong>Salutation simple</strong> (1 sec).<br>
+          • <strong>Identification claire</strong> (3 sec) : prénom + entreprise, sans esquive.<br>
+          • <strong>Mission affichée</strong> (8 sec) : « informer », pas « vendre ». Filtre implicite (« propriétaires »).<br>
+          • <strong>Demande d'autorisation</strong> (3 sec) : ouvre l'échange en respectant l'autre.</p>
+          <em>// Total ≈ 15-18 secondes. Ton calme, voix posée. Pas plus.</em>
+        </template>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question" data-qid="b6q4" data-type="qcm" data-correct="d" data-points="2">
+        <span class="q-num">// Question 4 — Posture & passage au RDV</span>
+        <div class="q-text">Vous avez fait votre Accroche, vous êtes en Découverte. Le prospect dit : « Oui c'est vrai qu'on a une vieille chaudière, on devrait peut-être y réfléchir... » Quelle est la transition optimale vers la phase R ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b6q4','a')">
+            <input type="radio" name="b6q4"><span class="option-label">« Justement, je vous propose de signer tout de suite, c'est la meilleure période. »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b6q4','b')">
+            <input type="radio" name="b6q4"><span class="option-label">« Vous voulez voir notre catalogue ? »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b6q4','c')">
+            <input type="radio" name="b6q4"><span class="option-label">« Bon, je vais vous laisser, à bientôt. »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b6q4','d')">
+            <input type="radio" name="b6q4"><span class="option-label">« Justement, ça tombe bien : on propose une étude technique gratuite à domicile, c'est sans engagement et ça vous donne une vision claire. On peut convenir d'un créneau cette semaine ou la suivante ? »</span><span class="option-icon">✔</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Transition propre. Vous reformulez (« justement, ça tombe bien »), vous proposez une étape <strong>peu engageante</strong> (étude gratuite, sans engagement) qui répond à son propre questionnement, et vous fermez par une <strong>question alternative</strong> sur le créneau. C'est l'archétype de la phase R réussie.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Mauvaise transition. La bonne réponse est la proposition de l'<em>étude technique gratuite avec choix de créneau</em>.</p>
+          <p>Proposer une signature directe est trop violent (le prospect vient juste d'admettre qu'il « devrait y réfléchir »). Le catalogue est une excuse pour ne pas conclure. Et partir, c'est jeter un prospect mûr. La phase R doit proposer la <strong>prochaine étape naturelle</strong> : un échange technique, gratuit, sans engagement — c'est la rampe d'accès logique vers la décision.</p>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(6)">Valider le bloc 6</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(6)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// DÉBRIEFING</span>
+          <h2>// Bloc 6 — Méthode A.D.R.</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">// Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 7 — 4 PROFILS + ACCR (CHARTE TACTIQUE)
+         ============================================================ -->
+    <section id="stage-7" class="stage">
+      <div class="eyebrow">// BLOC 07 / 09 · DÉVELOPPER SON SECTEUR</div>
+      <h1 class="stage-title">Lire la cible. <span class="accent">Riposter juste.</span></h1>
+      <p class="lede">
+        Tous les prospects ne réagissent pas pareil. Quatre profils, quatre attitudes tactiques.
+        Et face aux objections, une seule séquence : <strong>A.C.C.R.</strong> — Accueillir,
+        Comprendre, Clarifier, Répondre. Ne jamais contre-attaquer. Toujours recadrer.
+      </p>
+
+      <div class="card card-cours">
+        <h3>// LES 4 PROFILS DE PROSPECTS</h3>
+        <p>Chaque profil exige une posture spécifique. Identifier en 5 secondes, adapter en temps réel :</p>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid var(--t-green);border-radius:var(--radius-sm)">
+            <h4 style="color:var(--t-green);margin-bottom:8px">// LE CURIEUX</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin-bottom:6px"><strong>Signal :</strong> pose des questions, prend du temps, demande des détails.</p>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0"><strong>Tactique :</strong> donner de la matière, valoriser sa démarche, ne pas presser.</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid var(--t-yellow);border-radius:var(--radius-sm)">
+            <h4 style="color:var(--t-yellow);margin-bottom:8px">// LE MÉFIANT</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin-bottom:6px"><strong>Signal :</strong> bras croisés, ton sec, « ça va finir comment ? ».</p>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0"><strong>Tactique :</strong> rassurer par des faits concrets, citer des exemples locaux, baisser la pression.</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid #ff9900;border-radius:var(--radius-sm)">
+            <h4 style="color:#ff9900;margin-bottom:8px">// LE PRESSÉ</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin-bottom:6px"><strong>Signal :</strong> regarde l'heure, écoute en marchant, ton coupant.</p>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0"><strong>Tactique :</strong> aller à l'essentiel, 30 secondes max, demander un créneau précis.</p>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-left:4px solid var(--t-red);border-radius:var(--radius-sm)">
+            <h4 style="color:var(--t-red);margin-bottom:8px">// LE FERMÉ</h4>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin-bottom:6px"><strong>Signal :</strong> « pas intéressé », porte qui se referme, refus catégorique.</p>
+            <p style="font-size:14px;color:var(--t-ink-soft);margin:0"><strong>Tactique :</strong> respecter, semer une graine (« si jamais... »), ne pas insister.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// LE PROTOCOLE A.C.C.R. — TRAITEMENT DES OBJECTIONS</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">A</div>
+            <h4>Accueillir</h4>
+            <p>« Je comprends, c'est une réaction normale. » → On ne contredit jamais.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">C</div>
+            <h4>Comprendre</h4>
+            <p>« Qu'est-ce qui vous fait dire ça ? » → On creuse la vraie raison.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">C</div>
+            <h4>Clarifier</h4>
+            <p>« Si je comprends bien, vous dites que... ? » → On reformule pour valider.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">R</div>
+            <h4>Répondre</h4>
+            <p>« Justement, c'est pour ça qu'on propose... » → On recadre vers l'étape suivante.</p>
+          </div>
+        </div>
+        <p style="margin:0"><strong>// Règle d'or :</strong> ne jamais répondre à une objection en moins de 3 secondes. Le silence respectueux est une arme.</p>
+      </div>
+
+      <h2 class="section-title">// Vos exercices</h2>
+
+      <!-- Q1 — Identification de profil -->
+      <div class="question" data-qid="b7q1" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 1 — Identification rapide</span>
+        <div class="q-text">Vous sonnez. La personne ouvre, regarde sa montre, vous dit « Bonjour, qu'est-ce que vous voulez ? Je n'ai pas beaucoup de temps. » Quel est son profil ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b7q1','a')">
+            <input type="radio" name="b7q1"><span class="option-label">// LE CURIEUX</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b7q1','b')">
+            <input type="radio" name="b7q1"><span class="option-label">// LE PRESSÉ</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b7q1','c')">
+            <input type="radio" name="b7q1"><span class="option-label">// LE MÉFIANT</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b7q1','d')">
+            <input type="radio" name="b7q1"><span class="option-label">// LE FERMÉ</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Cible identifiée. Trois signaux convergent : geste vers la montre, contrainte temporelle annoncée, ton coupant. C'est un Pressé. La réponse tactique : annoncer en 30 secondes maximum, et proposer un créneau précis pour échanger plus longuement.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Mauvaise lecture. C'était un <strong>Pressé</strong>.</p>
+          <p>Trois signaux non équivoques : il regarde sa montre (geste typique), il annonce sa contrainte de temps (verbatim), et son ton est coupant. Le Curieux pose des questions, le Méfiant montre de la résistance, le Fermé refuse net. Confondre les profils, c'est appliquer la mauvaise tactique : un Pressé qu'on traite en Curieux ferme la porte en 10 secondes.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Tactique adaptée -->
+      <div class="question" data-qid="b7q2" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">// Question 2 — Tactique de réponse</span>
+        <div class="q-text">Face à un prospect <strong>Méfiant</strong> (bras croisés, regard fuyant, « vous êtes encore un commercial vous »), quelle est la meilleure attitude ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b7q2','a')">
+            <input type="radio" name="b7q2"><span class="option-label">Lui parler fort et avec assurance pour montrer que vous n'êtes pas un imposteur.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b7q2','b')">
+            <input type="radio" name="b7q2"><span class="option-label">Sortir immédiatement vos arguments commerciaux pour le convaincre.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b7q2','c')">
+            <input type="radio" name="b7q2"><span class="option-label">Baisser le rythme, parler calmement, citer un exemple local concret pour rassurer.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b7q2','d')">
+            <input type="radio" name="b7q2"><span class="option-label">Insister jusqu'à ce qu'il accepte de vous écouter.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Tactique correcte. Le Méfiant a besoin d'air et de preuves. Baisser le rythme, citer un voisin connu (« j'étais chez les Martin la semaine dernière, ils habitent rue X… »), montrer un retour concret : c'est ce qui désamorce la défiance. Plus on est calme, plus on devient crédible.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne tactique est <em>baisser le rythme et citer un exemple local concret</em>.</p>
+          <p>Parler fort, c'est confirmer le stéréotype du commercial agressif. Sortir des arguments commerciaux à un méfiant, c'est jeter de l'huile sur le feu. Insister, c'est garantir le rejet. Le Méfiant n'a pas besoin d'arguments, il a besoin de <strong>preuves sociales locales</strong> et d'une posture rassurante.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — ACCR -->
+      <div class="question" data-qid="b7q3" data-type="qcm" data-correct="b" data-points="2">
+        <span class="q-num">// Question 3 — Application A.C.C.R.</span>
+        <div class="q-text">Le prospect dit : <em>« Pas intéressé, j'ai déjà eu une PAC il y a 5 ans, je connais. »</em> Quelle est la première étape A.C.C.R. ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b7q3','a')">
+            <input type="radio" name="b7q3"><span class="option-label">« Justement, les modèles de 2020 sont 40% plus performants ! »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b7q3','b')">
+            <input type="radio" name="b7q3"><span class="option-label">« Je comprends, vous avez déjà l'expérience du sujet. »</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b7q3','c')">
+            <input type="radio" name="b7q3"><span class="option-label">« Vous avez tort, votre PAC est obsolète aujourd'hui. »</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b7q3','d')">
+            <input type="radio" name="b7q3"><span class="option-label">« Bon, je vois que vous n'êtes pas client, bonne journée. »</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Première étape A.C.C.R. correctement appliquée : <strong>Accueillir</strong>. On reconnaît la légitimité de l'objection, on ne contredit pas. Cela ouvre l'espace pour ensuite Comprendre (« qu'est-ce qui s'est bien passé / mal passé avec votre PAC ? »), puis Clarifier et seulement alors Répondre.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Premier réflexe à corriger. La bonne réponse est <em>« Je comprends, vous avez déjà l'expérience du sujet. »</em></p>
+          <p>L'étape A (Accueillir) <strong>n'argumente jamais</strong>. Sortir un argument technique, contredire, ou abandonner, c'est court-circuiter le protocole. Le « justement les modèles de 2020 » est tentant mais prématuré : sans Accueillir et Comprendre, vous parlez à un mur. La séquence A.C.C.R. n'est pas négociable, elle se fait dans l'ordre.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Cas pratique complet -->
+      <div class="question" data-qid="b7q4" data-type="text" data-points="3">
+        <span class="q-num">// Question 4 — Mise en situation</span>
+        <div class="q-text">Le prospect dit : <em>« J'ai pas le temps, j'ai pas le budget, et de toute façon ça marche pas leurs trucs. »</em> Rédigez votre réponse complète en suivant scrupuleusement les 4 étapes A.C.C.R.</div>
+        <div class="q-context">
+          Structure attendue : (A) Accueillir → (C) Comprendre → (C) Clarifier → (R) Répondre.
+          Soyez concret : écrivez ce que vous diriez vraiment.
+        </div>
+        <textarea class="answer" oninput="setText('b7q4',this.value)" placeholder="(A) ... (C1) ... (C2) ... (R) ..."></textarea>
+        <template data-fb="info">
+          <p><strong>// Réponse calibrée attendue :</strong></p>
+          <p><strong>(A) Accueillir :</strong> <em>« Je comprends parfaitement votre réaction, vous n'êtes pas le premier à me dire ça. »</em></p>
+          <p><strong>(C) Comprendre :</strong> <em>« Quand vous dites que ça ne marche pas, vous pensez à quoi exactement ? Vous avez eu un mauvais retour de quelqu'un, ou vous avez vu quelque chose passer ? »</em></p>
+          <p><strong>(C) Clarifier :</strong> <em>« Donc si je comprends bien, votre vraie inquiétude c'est plus la fiabilité du système que le budget en lui-même, c'est ça ? »</em></p>
+          <p><strong>(R) Répondre :</strong> <em>« Justement, c'est pour ça qu'on propose une étude technique gratuite avant tout engagement. Elle vous donne une vision claire de ce qui est faisable chez vous, des aides auxquelles vous avez droit, et surtout des retours concrets de clients de votre quartier. Sans engagement de votre part. On peut prévoir 20 minutes cette semaine ? »</em></p>
+          <em>// Une bonne A.C.C.R. transforme une triple objection en RDV.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(7)">Valider le bloc 7</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(7)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Bloc suivant &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// DÉBRIEFING</span>
+          <h2>// Bloc 7 — Profils & A.C.C.R.</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">// Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 8 — SYNTHÈSE TUNNEL DE CONVERSION (CHARTE TACTIQUE)
+         ============================================================ -->
+    <section id="stage-8" class="stage">
+      <div class="eyebrow">// BLOC 08 / 09 · DÉVELOPPER SON SECTEUR</div>
+      <h1 class="stage-title">Le tunnel <span class="accent">de conversion</span></h1>
+      <p class="lede">
+        Tout ce que vous avez appris se mesure en un seul endroit : le tunnel.
+        Contacts, échanges, RDV, ventes. Quatre étapes, quatre ratios. Quand un ratio s'effondre,
+        on sait exactement quoi corriger. Mesurer, c'est gouverner.
+      </p>
+
+      <div class="card card-cours">
+        <h3>// LE TUNNEL DE CONVERSION TERRAIN</h3>
+        <div class="steps">
+          <div class="step" style="border-top:4px solid var(--t-green)">
+            <div class="step-num">1</div>
+            <h4>// Contacts</h4>
+            <p>Personnes rencontrées (porte ouverte ou réponse à l'interphone).</p>
+          </div>
+          <div class="step" style="border-top:4px solid var(--t-yellow)">
+            <div class="step-num">2</div>
+            <h4>// Échanges</h4>
+            <p>Conversations qualitatives (>30 secondes, IPT engagé).</p>
+          </div>
+          <div class="step" style="border-top:4px solid #ff9900">
+            <div class="step-num">3</div>
+            <h4>// RDV</h4>
+            <p>Études techniques programmées et confirmées.</p>
+          </div>
+          <div class="step" style="border-top:4px solid var(--t-red)">
+            <div class="step-num">4</div>
+            <h4>// Ventes</h4>
+            <p>Devis signés (mesurés par le bureau commercial).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-cours">
+        <h3>// DIAGNOSTIQUER LA FUITE</h3>
+        <table class="data">
+          <thead>
+            <tr><th>Si fuite à...</th><th>Le problème est...</th><th>L'action corrective</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Contacts insuffisants</td><td>Organisation / volume terrain</td><td>Plus d'heures, meilleur zonage S.C.A.N.</td></tr>
+            <tr><td>Contacts → Échanges faible</td><td>Accroche défaillante</td><td>Retravailler les 20 premières secondes</td></tr>
+            <tr><td>Échanges → RDV faible</td><td>Discours / objections</td><td>Renforcer A.D.R. + A.C.C.R.</td></tr>
+            <tr><td>RDV → Ventes faible</td><td>Qualification IPT trop large</td><td>Filtrer plus dur, ne pas saturer le bureau</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:0">
+          <strong>// Règle des 3 secondes :</strong> les 3 premières secondes décident de tout. Tenue,
+          posture, voix : l'impression initiale conditionne 80% de la conversation qui suit.
+        </p>
+      </div>
+
+      <h2 class="section-title">// Vos exercices</h2>
+
+      <!-- Q1 — Diagnostic chiffré complet -->
+      <div class="question" data-qid="b8q1" data-type="qcm" data-correct="b" data-points="3">
+        <span class="q-num">// Question 1 — Diagnostic chiffré</span>
+        <div class="q-text">Bilan de la semaine de Karim : 80 contacts, 35 échanges qualitatifs, 12 RDV programmés, 1 vente. Où est la fuite principale ?</div>
+        <div class="q-context">
+          Calculez les ratios : Contacts→Échanges = 44%, Échanges→RDV = 34%, RDV→Vente = 8%.
+        </div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b8q1','a')">
+            <input type="radio" name="b8q1"><span class="option-label">Karim n'a pas assez de contacts, il doit prospecter plus.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b8q1','b')">
+            <input type="radio" name="b8q1"><span class="option-label">La fuite principale est en bas du tunnel : RDV → Ventes (8%, beaucoup trop bas). Il qualifie probablement trop large.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b8q1','c')">
+            <input type="radio" name="b8q1"><span class="option-label">Son accroche est défaillante, il doit la retravailler.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b8q1','d')">
+            <input type="radio" name="b8q1"><span class="option-label">Tous les ratios sont bons, il n'y a rien à corriger.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Diagnostic affûté. 44% (haut) et 34% (milieu) sont des ratios corrects. Mais 8% en bas est une <strong>hémorragie</strong>. Quand on programme 12 RDV pour 1 vente, c'est qu'on a saturé le bureau commercial avec des prospects mal qualifiés. La correction : <strong>resserrer le filtre IPT</strong> au moment de proposer le RDV. Mieux vaut 6 RDV vraiment chauds que 12 tièdes.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse était : <em>fuite en bas du tunnel, RDV → Ventes à 8%</em>.</p>
+          <p>Lecture : haut (44%) et milieu (34%) sont corrects. Le seul ratio anormal est en bas : 12 RDV pour 1 vente = 8%. Karim génère du volume mais des prospects faiblement qualifiés. Augmenter le volume amplifierait le problème. Retravailler l'accroche n'a pas de sens (ratio haut OK). La vraie action : <strong>filtrer plus dur en phase IPT avant de proposer un RDV</strong>.</p>
+        </template>
+      </div>
+
+      <!-- Q2 — Hiérarchie volume / qualité -->
+      <div class="question" data-qid="b8q2" data-type="qcm" data-correct="c" data-points="2">
+        <span class="q-num">// Question 2 — Stratégie</span>
+        <div class="q-text">Quel levier active-t-on en priorité quand on veut <strong>doubler son nombre de ventes</strong> ?</div>
+        <div class="options">
+          <div class="option" data-oid="a" onclick="selectOption('b8q2','a')">
+            <input type="radio" name="b8q2"><span class="option-label">On double le volume de contacts.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="b" onclick="selectOption('b8q2','b')">
+            <input type="radio" name="b8q2"><span class="option-label">On double les heures de prospection.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="selectOption('b8q2','c')">
+            <input type="radio" name="b8q2"><span class="option-label">On identifie d'abord le ratio le plus faible, et on travaille la qualité de cette étape précise.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="selectOption('b8q2','d')">
+            <input type="radio" name="b8q2"><span class="option-label">On change de secteur pour trouver un meilleur potentiel.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Stratégie correcte. Le levier de la <strong>qualité</strong> est toujours plus rentable que le levier du <strong>volume</strong>. Doubler le volume sans corriger le ratio le plus faible, c'est doubler la fatigue sans doubler les résultats. À l'inverse, faire passer un ratio de 20% à 30% sur l'étape la plus fragile peut suffire à doubler la sortie finale du tunnel.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// La bonne réponse est <em>identifier le ratio le plus faible et travailler la qualité de cette étape</em>.</p>
+          <p>Doubler le volume sans corriger les fuites, c'est multiplier la fatigue par 2 et les résultats par 1,2. Doubler les heures fonctionne uniquement si tous les ratios sont déjà optimaux. Changer de secteur, c'est admettre qu'on ne sait pas diagnostiquer. La vraie clé : le <strong>diagnostic d'abord</strong>, l'action ensuite.</p>
+        </template>
+      </div>
+
+      <!-- Q3 — Règle des 3 secondes -->
+      <div class="question" data-qid="b8q3" data-type="multi" data-correct="a,c,d" data-points="3">
+        <span class="q-num">// Question 3 — Règle des 3 secondes</span>
+        <div class="q-text">Sur quoi le prospect vous juge-t-il dans les 3 premières secondes ? (3 bonnes réponses)</div>
+        <div class="checkboxes options">
+          <div class="option" data-oid="a" onclick="toggleCheckbox('b8q3','a')">
+            <input type="checkbox"><span class="option-label">Votre tenue vestimentaire (propre, soignée, professionnelle).</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="b" onclick="toggleCheckbox('b8q3','b')">
+            <input type="checkbox"><span class="option-label">La marque exacte du produit que vous vendez.</span><span class="option-icon">✘</span>
+          </div>
+          <div class="option" data-oid="c" onclick="toggleCheckbox('b8q3','c')">
+            <input type="checkbox"><span class="option-label">Votre posture corporelle (droite, ouverte, calme).</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="d" onclick="toggleCheckbox('b8q3','d')">
+            <input type="checkbox"><span class="option-label">Le ton et le rythme de votre voix.</span><span class="option-icon">✔</span>
+          </div>
+          <div class="option" data-oid="e" onclick="toggleCheckbox('b8q3','e')">
+            <input type="checkbox"><span class="option-label">Les chiffres techniques que vous présentez.</span><span class="option-icon">✘</span>
+          </div>
+        </div>
+        <template data-fb="good">
+          <p>// Lecture parfaite. Les 3 piliers de la première impression — <strong>tenue, posture, voix</strong> — se jouent en moins de 3 secondes, avant même que vous ayez fini votre première phrase. La marque du produit ou les chiffres techniques arrivent bien plus tard, à un moment où la décision d'écouter ou de fermer la porte est déjà prise.</p>
+        </template>
+        <template data-fb="bad">
+          <p>// Les bonnes réponses étaient : <em>tenue, posture, voix</em>.</p>
+          <p>Ce qui se joue dans les 3 premières secondes, c'est l'<strong>impression sensorielle</strong> que vous créez : ce que le prospect voit (tenue + posture) et ce qu'il entend (voix). Les arguments rationnels (marque, chiffres techniques) arrivent trop tard pour influencer l'impression initiale. Si la première impression est mauvaise, aucun argument technique ne pourra plus la rattraper.</p>
+        </template>
+      </div>
+
+      <!-- Q4 — Synthèse réflexive -->
+      <div class="question" data-qid="b8q4" data-type="text" data-points="3">
+        <span class="q-num">// Question 4 — Auto-diagnostic</span>
+        <div class="q-text">En appliquant tout ce que vous venez d'apprendre, identifiez votre <strong>propre point faible</strong> dans le tunnel de conversion, et l'action prioritaire que vous allez mettre en place.</div>
+        <div class="q-context">
+          Soyez honnête. Donnez votre auto-diagnostic en 2 phrases, et 1 action concrète à appliquer
+          dès demain.
+        </div>
+        <textarea class="answer" oninput="setText('b8q4',this.value)" placeholder="Mon point faible : ... Mon action prioritaire : ..."></textarea>
+        <template data-fb="info">
+          <p><strong>// Exemple de réponse calibrée :</strong></p>
+          <p><em>« Mon point faible est l'étape Échanges → RDV. J'arrive à engager des conversations, mais je n'ose pas proposer le créneau de visite, ou je le fais trop tôt. »</em></p>
+          <p><em>« Mon action prioritaire : retravailler ma transition Découverte → R en suivant la formulation de l'étude (« justement, ça tombe bien... ») et l'apprendre par cœur. La répéter 5 fois à voix haute chaque matin avant de partir, jusqu'à ce qu'elle sorte naturellement. »</em></p>
+          <p><strong>// Critères d'une bonne réponse :</strong></p>
+          <p>• Auto-diagnostic <strong>précis</strong> (pas « je suis mauvais en général »).<br>
+          • Action <strong>concrète et mesurable</strong> (pas « je vais m'améliorer »).<br>
+          • Échéance <strong>immédiate</strong> (« dès demain »).</p>
+          <em>// La connaissance n'est rien sans la mise en action.</em>
+        </template>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-validate" onclick="validateBlock(8)">Valider le bloc 8</button>
+          <button class="btn btn-ghost btn-retry" style="display:none" onclick="retryBlock(8)">Recommencer</button>
+          <button class="btn btn-accent btn-next" style="display:none" onclick="nextStage()">Plan de Match &rarr;</button>
+        </div>
+      </div>
+
+      <div class="debrief" style="display:none">
+        <div class="debrief-header">
+          <span class="debrief-badge">// DÉBRIEFING</span>
+          <h2>// Bloc 8 — Tunnel de conversion</h2>
+        </div>
+        <div class="debrief-score"></div>
+        <p style="opacity:.85;margin-bottom:24px">// Détail de vos réponses :</p>
+        <div class="debrief-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STAGE 9 — PLAN DE MATCH TERRAIN (FINAL, IMPRIMABLE)
+         ============================================================ -->
+    <section id="stage-9" class="stage">
+      <div class="eyebrow">// BLOC 09 / 09 · LIVRABLE FINAL</div>
+      <h1 class="stage-title">Mon plan <span class="accent">de match</span></h1>
+      <p class="lede">
+        Ce qui ne s'écrit pas ne se fait pas. Voici votre engagement personnel, à imprimer
+        et à garder dans votre voiture, votre sacoche, votre poche. Vous le relirez chaque matin
+        avant de descendre sur le terrain. C'est votre boussole.
+      </p>
+
+      <!-- Récapitulatif du score -->
+      <div class="card card-cours">
+        <h3>// VOTRE BILAN DE SESSION</h3>
+        <div class="grid grid-3" style="margin-top:16px">
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:8px">// SCORE FINAL</div>
+            <div id="finalScore" style="font-family:'Rajdhani',sans-serif;font-weight:900;font-size:48px;color:var(--t-green);line-height:1">—</div>
+            <div id="finalScorePct" style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">en attente</div>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:8px">// BLOCS VALIDÉS</div>
+            <div id="finalBlocks" style="font-family:'Rajdhani',sans-serif;font-weight:900;font-size:48px;color:var(--t-yellow);line-height:1">0 / 8</div>
+            <div style="font-size:13px;color:var(--t-ink-soft);margin-top:6px">Hors briefing</div>
+          </div>
+          <div style="padding:18px;background:var(--t-surface-2);border:1px solid var(--t-line);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-ink-soft);letter-spacing:.1em;margin-bottom:8px">// MENTION</div>
+            <div id="finalMention" style="font-family:'Rajdhani',sans-serif;font-weight:900;font-size:32px;color:#ff9900;line-height:1.1;margin-top:8px">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LE PLAN DE MATCH IMPRIMABLE -->
+      <div class="match-plan" id="matchPlan">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;color:var(--t-green)">// CLASSIFIED — TMK PERFORMANCES</div>
+        </div>
+        <h2 style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;color:var(--t-ink);margin-bottom:8px">Mon plan de match — Eco Conso Habitat</h2>
+        <p style="color:var(--t-ink-soft);margin-bottom:20px">À imprimer, à dater, à signer. À relire chaque matin.</p>
+
+        <div class="match-plan-grid">
+          <div class="match-row">
+            <div class="match-row-label">// Nom / Prénom</div>
+            <input type="text" placeholder="Saisissez votre nom complet">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Date de signature</div>
+            <input type="text" placeholder="JJ / MM / AAAA">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Mon secteur prioritaire</div>
+            <input type="text" placeholder="Communes / quartiers ciblés cette semaine">
+          </div>
+        </div>
+
+        <h3 style="font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--t-green);margin:32px 0 14px;border-top:1px solid var(--t-line-strong);padding-top:24px">// 1. Mes 3 forces identifiées</h3>
+        <div class="match-plan-grid">
+          <div class="match-row">
+            <div class="match-row-label">// Force 1</div>
+            <input type="text" placeholder="Ce que je sais déjà bien faire sur le terrain">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Force 2</div>
+            <input type="text" placeholder="Une compétence sur laquelle je m'appuie">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Force 3</div>
+            <input type="text" placeholder="Mon avantage différenciant">
+          </div>
+        </div>
+
+        <h3 style="font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--t-yellow);margin:32px 0 14px;border-top:1px solid var(--t-line-strong);padding-top:24px">// 2. Mes 3 axes de progrès</h3>
+        <div class="match-plan-grid">
+          <div class="match-row">
+            <div class="match-row-label">// Axe 1</div>
+            <input type="text" placeholder="Le point faible identifié dans le tunnel">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Axe 2</div>
+            <input type="text" placeholder="Une compétence à renforcer">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Axe 3</div>
+            <input type="text" placeholder="Une habitude à corriger">
+          </div>
+        </div>
+
+        <h3 style="font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#ff9900;margin:32px 0 14px;border-top:1px solid var(--t-line-strong);padding-top:24px">// 3. Mes 3 actions concrètes dès demain</h3>
+        <div class="match-plan-grid">
+          <div class="match-row">
+            <div class="match-row-label">// Action 1 (Lundi)</div>
+            <input type="text" placeholder="Ex. : Apprendre par cœur ma nouvelle accroche A.D.R.">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Action 2 (Mardi-Mercredi)</div>
+            <input type="text" placeholder="Ex. : Tenir mon tableau de bord chiffré à 100%">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Action 3 (Vendredi)</div>
+            <input type="text" placeholder="Ex. : Activer 3 contacts réseau / artisans complémentaires">
+          </div>
+        </div>
+
+        <h3 style="font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--t-red);margin:32px 0 14px;border-top:1px solid var(--t-line-strong);padding-top:24px">// 4. Mes objectifs chiffrés (semaine prochaine)</h3>
+        <div class="match-plan-grid">
+          <div class="match-row">
+            <div class="match-row-label">// Contacts visés</div>
+            <input type="text" placeholder="Nombre de portes ouvertes minimum">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// Échanges visés</div>
+            <input type="text" placeholder="Conversations qualitatives minimum">
+          </div>
+          <div class="match-row">
+            <div class="match-row-label">// RDV visés</div>
+            <input type="text" placeholder="Études techniques programmées minimum">
+          </div>
+        </div>
+
+        <div style="margin-top:40px;padding:20px 24px;background:var(--t-green-soft);border:1px solid var(--t-green);border-radius:var(--radius-sm)">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--t-green);margin-bottom:8px">// MA PROMESSE PERSONNELLE</div>
+          <p style="font-style:italic;font-size:16px;line-height:1.6;color:var(--t-ink);margin:0">
+            « Je m'engage à mettre en application les méthodes apprises lors de cette session,
+            avec rigueur et discipline. Je sais que la réussite terrain n'est pas une question de chance,
+            mais de répétition et de préparation. Le terrain me jugera, pas mes intentions. »
+          </p>
+          <div style="margin-top:24px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--t-ink-soft);margin-bottom:8px">// SIGNATURE</div>
+            <input type="text" style="width:100%;padding:12px 0;border:none;border-bottom:2px solid var(--t-green);background:transparent;color:var(--t-ink);font-family:'Fraunces',serif;font-style:italic;font-size:18px" placeholder="Signature ___________________">
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevStage()">&larr; Retour</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-success" onclick="printPlan()">// Imprimer mon Plan de Match</button>
+        </div>
+      </div>
+
+      <!-- Carte de fin -->
+      <div class="card" style="margin-top:48px;text-align:center;background:var(--t-surface-2);border:1px solid var(--t-line-strong)">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;color:var(--t-green);margin-bottom:16px">// FIN DE MISSION</div>
+        <h3 style="font-family:'Fraunces',serif;font-weight:700;font-size:28px;color:var(--t-ink);margin-bottom:12px">Bravo. La théorie est posée.<br>Reste l'essentiel : <em style="color:var(--t-green)">le terrain</em>.</h3>
+        <p style="color:var(--t-ink-soft);max-width:600px;margin:0 auto">
+          Vous avez parcouru 9 blocs, traité plus de 30 questions, et structuré votre Plan de Match.
+          Ce document n'a de valeur que si vous le mettez en action. À vous de jouer.
+        </p>
+      </div>
+    </section>
+  </main>
+
+</div>
+
+<script>
+/* =========================================================
+   ÉTAT GLOBAL
+   ========================================================= */
+const STATE={
+  current:0,
+  total:10, // stage-0 (cover) + 9 blocs + stage final
+  score:0,
+  maxScore:0,
+  blocks:{}
+};
+
+function setStage(n){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+  const next=document.getElementById('stage-'+n);
+  if(!next)return;
+  next.classList.add('active');
+  STATE.current=n;
+  // Theme switch (blocs 6+ sont en charte tactique)
+  if(n>=6 && n<=9){
+    document.body.classList.add('theme-tactical');
+  }else{
+    document.body.classList.remove('theme-tactical');
+  }
+  // Mise à jour du bilan final si on arrive sur le stage 9
+  if(n===9){updateFinalSummary()}
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateFinalSummary(){
+  const blocksValidated=Object.keys(STATE.blocks).length;
+  document.getElementById('finalScore').textContent=STATE.score+' / '+STATE.maxScore;
+  const pct=STATE.maxScore>0?Math.round((STATE.score/STATE.maxScore)*100):0;
+  document.getElementById('finalScorePct').textContent=pct+'% de réussite';
+  document.getElementById('finalBlocks').textContent=blocksValidated+' / 8';
+  let mention="À retravailler";
+  if(pct>=80)mention="EXCELLENT";
+  else if(pct>=65)mention="SOLIDE";
+  else if(pct>=50)mention="EN PROGRÈS";
+  document.getElementById('finalMention').textContent=mention;
+}
+
+function updateProgress(){
+  const pct=Math.min(100,(STATE.current/9)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=STATE.current+' / 9';
+  document.getElementById('scoreVal').textContent=STATE.score;
+}
+
+function nextStage(){setStage(STATE.current+1)}
+function prevStage(){if(STATE.current>0)setStage(STATE.current-1)}
+function gotoStage(n){setStage(n)}
+
+/* =========================================================
+   GESTION DES QUESTIONS
+   ========================================================= */
+function selectOption(qid,oid){
+  const q=document.querySelector(`[data-qid="${qid}"]`);
+  if(!q || q.dataset.locked==="1")return;
+  q.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  const opt=q.querySelector(`[data-oid="${oid}"]`);
+  if(opt){
+    opt.classList.add('selected');
+    const radio=opt.querySelector('input');
+    if(radio)radio.checked=true;
+  }
+  q.classList.add('answered');
+  q.dataset.userAnswer=oid;
+}
+
+function toggleCheckbox(qid,oid){
+  const q=document.querySelector(`[data-qid="${qid}"]`);
+  if(!q || q.dataset.locked==="1")return;
+  const opt=q.querySelector(`[data-oid="${oid}"]`);
+  if(!opt)return;
+  opt.classList.toggle('selected');
+  const cb=opt.querySelector('input');
+  if(cb)cb.checked=opt.classList.contains('selected');
+  // Stocker les valeurs sélectionnées
+  const selected=[...q.querySelectorAll('.option.selected')].map(o=>o.dataset.oid);
+  q.dataset.userAnswer=selected.join(',');
+  if(selected.length>0)q.classList.add('answered');
+  else q.classList.remove('answered');
+}
+
+function setText(qid,val){
+  const q=document.querySelector(`[data-qid="${qid}"]`);
+  if(!q)return;
+  q.dataset.userAnswer=val;
+  if(val.trim().length>10)q.classList.add('answered');
+  else q.classList.remove('answered');
+}
+
+/* =========================================================
+   VALIDATION DE BLOC + DEBRIEF
+   ========================================================= */
+function validateBlock(blockId){
+  const block=document.getElementById('stage-'+blockId);
+  if(!block)return;
+  const questions=block.querySelectorAll('.question');
+  let blockScore=0,blockMax=0;
+  const debriefItems=[];
+
+  questions.forEach((q,i)=>{
+    q.dataset.locked="1";
+    const type=q.dataset.type;
+    const userAnswer=q.dataset.userAnswer||"";
+    const correct=q.dataset.correct||"";
+    const points=parseInt(q.dataset.points||"1",10);
+    blockMax+=points;
+
+    let isCorrect=false;
+    let feedbackKey="bad";
+
+    if(type==="qcm"){
+      isCorrect=userAnswer===correct;
+      // Marquer visuellement
+      q.querySelectorAll('.option').forEach(o=>{
+        if(o.dataset.oid===correct)o.classList.add('correct');
+        if(o.dataset.oid===userAnswer && userAnswer!==correct)o.classList.add('incorrect');
+      });
+    }else if(type==="multi"){
+      const userSet=new Set(userAnswer.split(',').filter(Boolean));
+      const correctSet=new Set(correct.split(',').filter(Boolean));
+      isCorrect=userSet.size===correctSet.size && [...userSet].every(x=>correctSet.has(x));
+      q.querySelectorAll('.option').forEach(o=>{
+        if(correctSet.has(o.dataset.oid))o.classList.add('correct');
+        if(userSet.has(o.dataset.oid) && !correctSet.has(o.dataset.oid))o.classList.add('incorrect');
+      });
+    }else if(type==="text"){
+      // Pour les questions ouvertes, on attribue les points si la réponse fait minimum 30 caractères
+      isCorrect=userAnswer.trim().length>=30;
+      feedbackKey="info"; // les questions ouvertes ont toujours un retour neutre
+    }
+
+    if(isCorrect){blockScore+=points;feedbackKey=type==="text"?"info":"good"}
+
+    // Récupérer le feedback HTML stocké dans le DOM (templates ou divs)
+    const getFb=(key)=>{
+      const el=q.querySelector(`[data-fb="${key}"]`);
+      if(!el)return"";
+      // Si c'est un <template>, récupérer le contenu via innerHTML (qui inclut les enfants malgré le tag template)
+      return el.innerHTML;
+    };
+    const fbGood=getFb("good");
+    const fbBad=getFb("bad");
+    const fbInfo=getFb("info");
+    let feedback=fbInfo;
+    if(feedbackKey==="good")feedback=fbGood||fbInfo;
+    if(feedbackKey==="bad")feedback=fbBad||fbInfo;
+
+    debriefItems.push({
+      num:i+1,
+      qtext:q.querySelector('.q-text').textContent.trim(),
+      isCorrect,
+      type,
+      feedback,
+      userAnswer,
+      points,
+      gained:isCorrect?points:0
+    });
+  });
+
+  STATE.score+=blockScore;
+  STATE.maxScore+=blockMax;
+  STATE.blocks[blockId]={score:blockScore,max:blockMax};
+
+  // Construire le débriefing
+  const debriefBox=block.querySelector('.debrief');
+  if(debriefBox){
+    debriefBox.style.display='block';
+    debriefBox.querySelector('.debrief-score').textContent=blockScore+' / '+blockMax;
+    const list=debriefBox.querySelector('.debrief-list');
+    list.innerHTML=debriefItems.map(it=>`
+      <div class="debrief-item ${it.isCorrect?'good':(it.type==='text'?'neutral':'bad')}">
+        <div class="debrief-item-num">Question ${it.num} — ${it.isCorrect?'✔ '+it.gained+'/'+it.points+' pts':(it.type==='text'?'Réponse libre':'✘ 0/'+it.points+' pts')}</div>
+        <div class="debrief-item-q">${it.qtext}</div>
+        <div class="debrief-item-fb">${it.feedback}</div>
+      </div>
+    `).join('');
+    debriefBox.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  // Verrouiller le bloc et activer "suivant"
+  block.querySelector('.btn-validate').style.display='none';
+  block.querySelector('.btn-retry').style.display='inline-flex';
+  block.querySelector('.btn-next').style.display='inline-flex';
+
+  // Mettre à jour les badges
+  const badge=document.querySelector(`.badge-block[data-block="${blockId}"]`);
+  if(badge){badge.classList.remove('current');badge.classList.add('done')}
+
+  updateProgress();
+  // Animation score
+  document.querySelector('.score-pill').classList.add('celebrate');
+  setTimeout(()=>document.querySelector('.score-pill').classList.remove('celebrate'),600);
+}
+
+function retryBlock(blockId){
+  const block=document.getElementById('stage-'+blockId);
+  if(!block)return;
+  // Retirer les points de ce bloc
+  if(STATE.blocks[blockId]){
+    STATE.score-=STATE.blocks[blockId].score;
+    STATE.maxScore-=STATE.blocks[blockId].max;
+    delete STATE.blocks[blockId];
+  }
+  block.querySelectorAll('.question').forEach(q=>{
+    q.dataset.locked="";
+    q.dataset.userAnswer="";
+    q.classList.remove('answered');
+    q.querySelectorAll('.option').forEach(o=>{
+      o.classList.remove('selected','correct','incorrect');
+      const inp=o.querySelector('input');if(inp)inp.checked=false;
+    });
+    q.querySelectorAll('textarea').forEach(t=>t.value="");
+  });
+  block.querySelector('.debrief').style.display='none';
+  block.querySelector('.btn-validate').style.display='inline-flex';
+  block.querySelector('.btn-retry').style.display='none';
+  block.querySelector('.btn-next').style.display='none';
+  updateProgress();
+  block.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* =========================================================
+   PLAN DE MATCH — IMPRESSION
+   ========================================================= */
+function printPlan(){
+  // Synchroniser les inputs avant impression
+  window.print();
+}
+
+/* =========================================================
+   INITIALISATION
+   ========================================================= */
+document.addEventListener('DOMContentLoaded',()=>{
+  setStage(0);
+});
+</script>
+
+</body>
+</html>
